@@ -1,10 +1,27 @@
 import pytest
+from src.core.models import Chunk
 from google.genai import types
 from unittest.mock import MagicMock, patch
 
 @pytest.fixture(autouse=True)
 def skip_mock_sleep(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
+
+@pytest.fixture
+def sample_chunks():
+    res = []
+    for i in range(5):
+        chunk = Chunk(
+            chunk_id=f"test_{i}",
+            text="test",
+            section="test",
+            source="test",
+            doc_type="policy",
+            updated_at="1900-12-31"
+        )
+        res.append((chunk, 0.5))
+
+    return res
 
 @pytest.fixture
 def mock_gemini_response():

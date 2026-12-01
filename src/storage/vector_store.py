@@ -35,10 +35,7 @@ class ChromaStore:
 
     def search(self, query_embedding: list[float], k: int=3) -> list[tuple[Chunk, float]]:
         logger.info("Start searching in collection.")
-        resp = self.collection.query(
-            query_embeddings=query_embedding,
-            n_results=k
-        )
+        resp = self.collection.query(query_embeddings=query_embedding, n_results=k)
 
         results = []
         for id, doc, metadata, distance in zip(resp['ids'][0], resp['documents'][0], resp['metadatas'][0], resp['distances'][0]):
@@ -54,3 +51,20 @@ class ChromaStore:
         logger.info(f"Top {k} results found.")
 
         return results
+
+    def get_all(self) -> list[Chunk]:
+        resp = self.collection.get()
+        chunks = []
+        for id, doc, metadata in zip(resp['ids'], resp['documents'], resp['metadatas']):
+            chunk = Chunk(
+                chunk_id=id,
+                text=doc,
+                source=metadata.get("source", ""),
+                section=metadata.get("section", ""),
+                doc_type=metadata.get("doc_type", ""),
+                updated_at=metadata.get("updated_at") or None
+            )
+            chunks.append(chunk)
+
+        chunks.sort(key=lambda x: x.chunk_id)
+        return chunks

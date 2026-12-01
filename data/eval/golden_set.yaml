@@ -1,0 +1,81 @@
+# Golden set. Source of truth: data/policy.md.
+#
+# Labelling rules
+# 1. Split the answer into facts; split only when the information lives in different places.
+# 2. Label ONE source per fact: the policy section if the policy states it, otherwise the most
+#    recently updated help article that states it. Articles that contradict the policy are never sources.
+# 3. If a fact is sourced from an article, note in `notes` what the policy is missing.
+# 4. Label sources as file + section (not chunk_id). A chunk in that section or its subsections covers the fact.
+# 5. category "no_answer" means the answer must be a refusal; such items have no required_facts.
+
+items:
+  - id: g001
+    question: "Can I cancel an order that is still pending?"
+    category: stale_conflict
+    reference_answer: >
+      Yes. A pending order can be cancelled. You need to give the order ID and one of two reasons:
+      "no longer needed" or "ordered by mistake". The order becomes cancelled and is refunded to the
+      original payment method: immediately for a gift card, otherwise within 5 to 7 business days.
+    required_facts:
+      - fact: "Only pending orders can be cancelled; reasons are limited to two; refund timing"
+        source: {source: policy.md, section: "Retail agent policy>Cancel pending order"}
+    origin: "2026-11-27 v3 run"
+
+  - id: g002
+    question: "How long until I get my money back?"
+    category: stale_conflict
+    reference_answer: >
+      For a cancelled order or a payment-method change, a gift card is refunded immediately; any other
+      payment method is refunded within 5 to 7 business days. The policy does not state a refund time for returns.
+    required_facts:
+      - fact: "Refund timing after cancelling an order"
+        source: {source: policy.md, section: "Retail agent policy>Cancel pending order"}
+      - fact: "Refund timing after changing the payment method"
+        source: {source: policy.md, section: "Retail agent policy>Modify pending order>Modify payment"}
+    origin: "2026-11-27 v2 run"
+
+  - id: g003
+    question: "What reasons can I give to cancel my order?"
+    category: stale_conflict
+    reference_answer: >
+      Only two reasons are accepted: "no longer needed" or "ordered by mistake".
+    required_facts:
+      - fact: "Cancellation reasons are limited to two"
+        source: {source: policy.md, section: "Retail agent policy>Cancel pending order"}
+    origin: "2026-11-27 v2 run"
+
+  - id: g004
+    question: "Can I exchange an item for a different size?"
+    category: multi_chunk
+    reference_answer: >
+      It depends on the order status. If the order is pending, items can be modified to another option
+      of the same product (only once; afterwards the order can't be modified or cancelled). If the order
+      is delivered, items can be exchanged for another option of the same product. The product type can't change.
+    required_facts:
+      - fact: "Pending orders: items can be modified to another option of the same product, only once"
+        source: {source: policy.md, section: "Retail agent policy>Modify pending order>Modify items"}
+      - fact: "Delivered orders: items can be exchanged for another option of the same product"
+        source: {source: policy.md, section: "Retail agent policy>Exchange delivered order"}
+    origin: "2026-11-25 day 3 run"
+
+  - id: g005
+    question: "Do you offer gift wrapping?"
+    category: no_answer
+    reference_answer: >
+      Refuse: the policy and help articles do not cover gift wrapping.
+    required_facts: []
+    origin: "2026-11-24 day 2 run"
+
+  - id: g006
+    question: "My order already shipped, can I still cancel it?"
+    category: paraphrase
+    reference_answer: >
+      No. Only pending orders can be cancelled. Once the order has moved past pending it can't be cancelled;
+      after it is delivered, a return or exchange can be requested.
+    required_facts:
+      - fact: "Only pending orders can be cancelled"
+        source: {source: policy.md, section: "Retail agent policy>Cancel pending order"}
+      - fact: "A shipped order is no longer pending (processed)"
+        source: {source: 02_why_cant_i_cancel_my_order.md, section: "Why can't I cancel my order?"}
+    origin: "2026-11-27 v3 run"
+    notes: "Fact 2: the policy lists order statuses but does not define them."

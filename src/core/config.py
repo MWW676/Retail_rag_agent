@@ -11,7 +11,7 @@ class AppConfig(BaseModel):
     chunk_size: int | None
     top_k: int
     prompt_version: str
-    policy_mode: Literal["retrieved", "full"]
+    context_mode: Literal["retrieved", "full_kb"]
 
 def load_config(path: Path) -> AppConfig:
     with open(path, 'r', encoding='utf-8') as f:

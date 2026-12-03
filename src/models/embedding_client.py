@@ -1,27 +1,20 @@
 import logging
 from google import genai
 from google.genai import types
-from google.genai.errors import APIError, ServerError
-from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential, before_sleep_log
+from src.models.errors import *
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential, before_sleep_log, stop_after_delay
 
 logger = logging.getLogger(__name__)
-
-RETRYABLE_CODES = {429, 503}
-
-def is_retryable(exc: BaseException) -> bool:
-    if isinstance(exc, ServerError):
-        return True
-    return isinstance(exc, APIError) and exc.code in RETRYABLE_CODES
 
 class GeminiEmbedder:
     def __init__(self, api_key: str, embedding_model: str):
         self.api_key = api_key
-        self.client = genai.Client(api_key=self.api_key)
+        self.client = genai.Client(api_key=self.api_key, http_options=types.HttpOptions(timeout=30_000))
         self.embed_model = embedding_model
 
     @retry(
-        retry=retry_if_exception(is_retryable),  # which exceptions trigger a retry
-        stop=stop_after_attempt(4),  # 1 try + 3 retries
+        retry=retry_if_exception(is_retryable_exception),  # which exceptions trigger a retry
+        stop=stop_after_attempt(4) | stop_after_delay(300),  # 1 try + 3 retries
         wait=wait_exponential(multiplier=5, min=5, max=30),  # wait grows each retry, capped at 30s
         before_sleep=before_sleep_log(logger, logging.WARNING),  # log each retry
         reraise=True,  # after last attempt, raise the original error

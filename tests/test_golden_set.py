@@ -6,7 +6,7 @@ from src.ingestion.loader import load_policy, load_articles
 def test_golden_set_loader():
     golden_items = golden_set_loader()
 
-    assert len(golden_items) == 6, "Expected 6 golden items in the golden set"
+    assert len(golden_items) == 50, "Expected 50 golden items in the golden set"
     assert all(isinstance(item, GoldenItem) for item in golden_items), "All items should be instances of GoldenItem"
 
     assert len(set([item.id for item in golden_items])) == len(golden_items), "All items should have unique IDs"

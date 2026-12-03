@@ -3,6 +3,7 @@ import logging
 from src.core.models import Chunk, Answer
 from src.models.gemini_client import GeminiClient
 from src.utils.prompt_utils import render_prompt
+from src.models.errors import INVALID_OUTPUT
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ def generate_answer(question: str, retrieved: list[tuple[Chunk, float]], llm: Ge
     try:
         validated_result = Answer(**results)
     except Exception as e:
-        return {"status": "ERROR", "error": f"Schema Validation Error:{e}"}
+        return {"status": "ERROR", "error": f"Schema Validation Error:{e}", "error_type": INVALID_OUTPUT}
 
     retrieved_chunk_ids = [chunk.chunk_id for chunk, _ in retrieved]
     for id in validated_result.cited_chunk_ids:

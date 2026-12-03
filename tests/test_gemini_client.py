@@ -1,4 +1,4 @@
-from google.genai.errors import ServerError, ClientError
+from src.models.errors import *
 from src.models.gemini_client import GeminiClient
 
 def test_gemini_successful_resp(mock_gemini_client):
@@ -48,6 +48,7 @@ def test_persistent_503_error(mock_gemini_client):
 
     assert response["status"] == "ERROR"
     assert "503" in response["error"]
+    assert response["error_type"] == SERVER_ERROR
     assert mock_gemini_client.models.generate_content.call_count == 4
 
 def test_401_error(mock_gemini_client):
@@ -57,4 +58,5 @@ def test_401_error(mock_gemini_client):
     response = client.generate_text(user_msg="fake", sys_instructions="fake", temperature=0)
 
     assert response["status"] == "ERROR"
+    assert response["error_type"] == CLIENT_ERROR
     mock_gemini_client.models.generate_content.assert_called_once()

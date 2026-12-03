@@ -32,7 +32,7 @@ class RequiredFact(BaseModel):
 class GoldenItem(BaseModel):
     id: str
     question: str
-    category: Literal["stale_conflict", "multi_chunk", "no_answer", "paraphrase"]
+    category: Literal["stale_conflict", "multi_chunk", "no_answer", "paraphrase", "direct", "false_premise", "prompt_injection"]
     reference_answer: str
     required_facts: list[RequiredFact]
     origin: str

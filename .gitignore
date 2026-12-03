@@ -5,3 +5,4 @@ __pycache__/
 data/chroma/
 data/runs/
 docs/
+.DS_Store

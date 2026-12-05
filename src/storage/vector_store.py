@@ -8,9 +8,11 @@ base_dir = Path(__file__).resolve().parent
 collection_path = base_dir.parent.parent / "data" / "chroma"
 
 class ChromaStore:
-    def __init__(self, chunk_size: int | None):
+    def __init__(self, chunk_size: int | None, heading_prefix: bool = False):
         self.client = chromadb.PersistentClient(path=str(collection_path))
         self.collection_name = f"policy_cs{chunk_size}" if chunk_size else "policy_cs_full"
+        if heading_prefix:
+            self.collection_name += "_h"
         self.collection = self.client.get_or_create_collection(
             name=self.collection_name,
             configuration={"hnsw": {"space": "cosine"}}

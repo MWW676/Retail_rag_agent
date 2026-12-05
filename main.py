@@ -3,9 +3,7 @@ import logging
 import os
 import sys
 from pathlib import Path
-
 from dotenv import load_dotenv
-
 from src.core.config import load_config
 from src.models.embedding_client import GeminiEmbedder
 from src.models.gemini_client import GeminiClient
@@ -40,7 +38,6 @@ def ask(question: str, config_path: Path) -> None:
         print(f"  {score:.3f}  {chunk.chunk_id}")
     print(f"Timings (ms): {timings}")
 
-
 def main():
     logging.basicConfig(level=logging.WARNING)
     load_dotenv()
@@ -49,7 +46,6 @@ def main():
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     args = parser.parse_args()
     ask(args.question, args.config)
-
 
 if __name__ == "__main__":
     main()

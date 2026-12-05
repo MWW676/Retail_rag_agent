@@ -1,6 +1,9 @@
-import os
-import uuid
+import argparse
 import functools
+import logging
+import os
+import sys
+import uuid
 from pathlib import Path
 from dotenv import load_dotenv
 from src.pipeline import run_item
@@ -33,3 +36,20 @@ def run_eval(config_path: Path, run_id: str | None = None) -> dict:
     print(f"Run completed. Run ID: {run_id}, Total: {run_result['total']}, Success: {run_result['success']}, Failed ids: {run_result['failed_ids']}")
 
     return run_result
+
+
+def main():
+    logging.basicConfig(level=logging.INFO)
+    parser = argparse.ArgumentParser(description="Run the pipeline on the golden set and log every item.")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--run_id", default=None, help="Pass an existing run_id to resume an interrupted run.")
+    args = parser.parse_args()
+
+    run_result = run_eval(args.config, args.run_id)
+    if run_result["failed_ids"]:
+        logging.warning(f"Some items failed to process: {run_result['failed_ids']}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

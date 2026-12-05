@@ -17,3 +17,7 @@ class Retriever:
             raise ValueError("Empty collection, please build index first.")
 
         return results
+
+    def get_all(self) -> list[Chunk]:
+        """Return every chunk in the index, sorted by chunk_id (used by the full_kb mode)."""
+        return self.vector_store.get_all()

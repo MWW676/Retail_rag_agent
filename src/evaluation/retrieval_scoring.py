@@ -2,10 +2,8 @@ import json
 from pathlib import Path
 from src.core.models import GoldenItem
 from src.evaluation.retrieval_metrics import SectionRef, hit_at_k, coverage_at_k, reciprocal_rank
-from src.ingestion.loader import load_policy, load_articles
+from src.ingestion.loader import load_knowledge_base
 from src.ingestion.chunker import chunk_documents
-
-ROOT = Path(__file__).resolve().parent.parent.parent
 
 def load_latest_records(log_path: Path, run_id: str)-> dict[str, dict]:
     out = {}
@@ -20,17 +18,8 @@ def load_latest_records(log_path: Path, run_id: str)-> dict[str, dict]:
     return out
 
 def build_chunk_lookup(chunk_size: int | None) -> dict[str, SectionRef]:
-    policy_path, article_path = ROOT / "data" / "policy.md", ROOT / "data" / "help_articles"
-    doc_path = [(policy_path, "policy"), (article_path, "help_articles")]
-    out = {}
-
-    for path, doc_type in doc_path:
-        doc = load_policy(path) if doc_type == "policy" else load_articles(path)
-        results = chunk_documents(doc, chunk_size=chunk_size)
-        for chunk in results:
-            out[chunk.chunk_id] = (chunk.source, chunk.section)
-
-    return out
+    chunks = chunk_documents(load_knowledge_base(), chunk_size=chunk_size)
+    return {chunk.chunk_id: (chunk.source, chunk.section) for chunk in chunks}
 
 def evaluate_retrieval(records: dict[str, dict], golden: list[GoldenItem], lookup: dict[str, SectionRef], ks: tuple[int, ...] = (1,3,5)) -> list[dict]:
     out = []

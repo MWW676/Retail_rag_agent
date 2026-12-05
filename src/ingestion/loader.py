@@ -3,6 +3,8 @@ from pathlib import Path
 from src.core.models import Document
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
 def _load_markdown(path: Path, doc_type: str) -> list[Document]:
     with open(path, 'r', encoding='utf-8') as f:
         policy = f.read()
@@ -41,3 +43,8 @@ def load_articles(dir: Path) -> list[Document]:
         res.extend(_load_markdown(path, doc_type="help_article"))
 
     return res
+
+
+def load_knowledge_base(data_dir: Path = DATA_DIR) -> list[Document]:
+    """Load the policy and all help articles under data_dir as one list of Documents."""
+    return load_policy(data_dir / "policy.md") + load_articles(data_dir / "help_articles")

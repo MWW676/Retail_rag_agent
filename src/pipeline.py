@@ -10,7 +10,7 @@ def retail_rag_agent(query: str, retriever: Retriever, llm: GeminiClient, config
     if config.context_mode == "retrieved":
         retrieved_results = retriever.retrieve(query)
     else:
-        retrieved_results = [(chunk, 1.0) for chunk in retriever.vector_store.get_all()]
+        retrieved_results = [(chunk, 1.0) for chunk in retriever.get_all()]
     t1 = time.perf_counter()
     result = generate_answer(question=query, retrieved=retrieved_results, llm=llm,
                              prompt_version=config.prompt_version, temperature=config.temperature)

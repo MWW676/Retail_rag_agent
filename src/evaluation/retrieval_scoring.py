@@ -5,7 +5,10 @@ from src.evaluation.retrieval_metrics import SectionRef, hit_at_k, coverage_at_k
 from src.ingestion.loader import load_knowledge_base
 from src.ingestion.chunker import chunk_documents
 
-def load_latest_records(log_path: Path, run_id: str)-> dict[str, dict]:
+def load_latest_records(log_path: Path, run_id: str, success_only: bool = False) -> dict[str, dict]:
+    """Latest record per golden_id for one run. With success_only, records whose status is not
+    SUCCESS are skipped, so the result is the latest SUCCESS record (generation metrics need this;
+    retrieval metrics keep failed records because their retrieved field is already stored)."""
     out = {}
     with open(log_path, "r", encoding="utf-8") as f:
         for line in f:
@@ -13,6 +16,8 @@ def load_latest_records(log_path: Path, run_id: str)-> dict[str, dict]:
                 continue
             r = json.loads(line)
             if r.get("run_id") == run_id and r.get("golden_id"):
+                if success_only and r.get("status") != "SUCCESS":
+                    continue
                 out[r["golden_id"]] = r
 
     return out

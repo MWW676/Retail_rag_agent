@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Literal
 
 class Document(BaseModel):
@@ -20,6 +20,10 @@ class Answer(BaseModel):
     answer: str
     cited_chunk_ids: list[str]
     refused: bool
+
+class JudgeVerdict(BaseModel):
+    reason: str = Field(description="One sentence explaining the verdict")
+    verdict: Literal["Y", "N"]
 
 class SourceRef(BaseModel):
     source: str

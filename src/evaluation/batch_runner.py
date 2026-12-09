@@ -1,26 +1,11 @@
-import json
 import time
 from collections.abc import Callable
 from pathlib import Path
 from src.core.models import GoldenItem
-from src.utils.run_logger import log_run
-
-def load_done_ids(log_path: Path, run_id: str) -> set[str]:
-    done_set = set()
-    if not log_path.exists():
-        return done_set
-
-    with open(log_path, "r", encoding="utf-8") as f:
-        logs = [json.loads(line) for line in f.readlines()]
-
-    for log in logs:
-        if log.get("run_id") == run_id and log.get("status") == "SUCCESS":
-            done_set.add(log.get("golden_id"))
-
-    return done_set
+from src.utils.run_logger import load_latest_records, log_run
 
 def run_batch(items: list[GoldenItem], run_one: Callable[[GoldenItem], dict], log_path: Path, run_id: str, max_passes: int = 3, cooldown_s: float = 60) -> dict:
-    done_set = load_done_ids(log_path, run_id)
+    done_set = set(load_latest_records(log_path, run_id, success_only=True))
     remaining_items = [item for item in items if item.id not in done_set]
 
     for pass_count in range(max_passes):
@@ -34,7 +19,7 @@ def run_batch(items: list[GoldenItem], run_one: Callable[[GoldenItem], dict], lo
             except Exception as e:
                 print(f"Error processing item {item.id}: {e}")
 
-        done_set = load_done_ids(log_path, run_id)
+        done_set = set(load_latest_records(log_path, run_id, success_only=True))
         remaining_items = [item for item in items if item.id not in done_set]
 
         if remaining_items:

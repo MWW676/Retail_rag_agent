@@ -8,22 +8,16 @@ Usage:
     python -m scripts.diagnose_item --config configs/retrieved.yaml --ids g028 g049
     python -m scripts.diagnose_item --config configs/full_kb.yaml --ids g049 --repeat 3
 """
-import os
 import time
 import argparse
 from pathlib import Path
-from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
 from src.core.config import load_config
 from src.evaluation.golden_set_loader import golden_set_loader
 from src.generation.generator import build_prompt
-from src.models.embedding_client import GeminiEmbedder
-from src.retrieval.retriever import Retriever
-from src.storage.vector_store import ChromaStore
-
-load_dotenv()
+from src.wiring import build_retriever, get_api_key
 
 
 def get_context(question, config, retriever):
@@ -73,10 +67,8 @@ def main():
     args = parser.parse_args()
 
     config = load_config(args.config)
-    api_key = os.getenv("GEMINI_API_KEY")
-    embedder = GeminiEmbedder(api_key=api_key, embedding_model=config.embedding_model)
-    retriever = Retriever(embedder, ChromaStore(chunk_size=config.chunk_size), config.top_k)
-    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=args.timeout_s * 1000))
+    retriever = build_retriever(config)
+    client = genai.Client(api_key=get_api_key(), http_options=types.HttpOptions(timeout=args.timeout_s * 1000))
 
     items = {it.id: it for it in golden_set_loader()}
     for gid in args.ids:

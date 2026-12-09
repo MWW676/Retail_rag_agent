@@ -11,36 +11,21 @@ Usage:
 Refuses to overwrite an existing sheet (it may contain your labels) unless --force.
 """
 import csv
-import json
 import random
 import argparse
 from pathlib import Path
 from collections import defaultdict
 
+from src.core.paths import LABELS_DIR, RUNS_PATH
 from src.evaluation.golden_set_loader import golden_set_loader
 from src.storage.vector_store import ChromaStore
-
-ROOT = Path(__file__).resolve().parent.parent
-RUNS_PATH = ROOT / "data" / "runs" / "runs.jsonl"
+from src.utils.run_logger import load_latest_records
 # Riskiest categories first: the full_kb sample is filled round-robin in this order.
 CATEGORY_ORDER = ["stale_conflict", "false_premise", "no_answer", "prompt_injection",
                   "multi_chunk", "paraphrase", "direct"]
 FIELDS = ["sample_id", "question", "reference_answer", "required_facts", "model_answer",
           "retrieved_context", "faithful", "correct", "note",
           "split", "mode", "category", "golden_id", "run_id"]
-
-
-def latest_success(run_id: str) -> dict[str, dict]:
-    """Latest SUCCESS record per golden_id for one run."""
-    out = {}
-    with open(RUNS_PATH, encoding="utf-8") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            r = json.loads(line)
-            if r.get("run_id") == run_id and r.get("status") == "SUCCESS" and r.get("golden_id"):
-                out[r["golden_id"]] = r
-    return out
 
 
 def pick_stratified(ids_by_cat: dict[str, list[str]], n: int, rng: random.Random) -> list[str]:
@@ -60,7 +45,7 @@ def main():
     ap.add_argument("--n_full_kb", type=int, default=30)
     ap.add_argument("--dev_ratio", type=float, default=0.4)
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", type=Path, default=ROOT / "data" / "eval" / "labels" / "label_sheet.csv")
+    ap.add_argument("--out", type=Path, default=LABELS_DIR / "label_sheet.csv")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
@@ -71,8 +56,8 @@ def main():
     golden = {g.id: g for g in golden_set_loader()}
     chunk_text = {c.chunk_id: c.text for c in ChromaStore(chunk_size=500).get_all()}
 
-    ret = latest_success(args.retrieved_run)
-    full = latest_success(args.full_kb_run)
+    ret = load_latest_records(RUNS_PATH, args.retrieved_run, success_only=True)
+    full = load_latest_records(RUNS_PATH, args.full_kb_run, success_only=True)
 
     by_cat = defaultdict(list)
     for gid in full:

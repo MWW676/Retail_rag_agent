@@ -13,13 +13,10 @@ Usage:
     python -m scripts.retrieval_sweep --chunk_sizes 300,500 --prefix_sizes 300 --baseline 300
 """
 import argparse
-import os
-from pathlib import Path
-
-from dotenv import load_dotenv
 
 from scripts.build_index import parse_chunk_size
 from src.core.config import load_config
+from src.core.paths import CONFIGS_DIR
 from src.evaluation.golden_set_loader import golden_set_loader
 from src.evaluation.retrieval_scoring import (
     build_chunk_lookup,
@@ -29,10 +26,8 @@ from src.evaluation.retrieval_scoring import (
 from src.evaluation.retrieval_sweep import retrieve_ranked
 from src.ingestion.chunker import chunk_documents
 from src.ingestion.loader import load_knowledge_base
-from src.models.embedding_client import GeminiEmbedder
 from src.storage.vector_store import ChromaStore
-
-ROOT = Path(__file__).resolve().parent.parent
+from src.wiring import build_embedder
 
 
 def variant_label(chunk_size: int | None, heading_prefix: bool) -> str:
@@ -158,9 +153,8 @@ def main() -> None:
     variants += [(parse_chunk_size(v), True) for v in args.prefix_sizes.split(",") if v]
     ks = tuple(int(v) for v in args.ks.split(","))
 
-    load_dotenv()
-    app_config = load_config(ROOT / "configs" / "config.yaml")
-    embedder = GeminiEmbedder(os.getenv("GEMINI_API_KEY"), app_config.embedding_model)
+    app_config = load_config(CONFIGS_DIR / "config.yaml")
+    embedder = build_embedder(app_config.embedding_model)
 
     golden = golden_set_loader()
     query_embeddings = embed_questions(golden, embedder)

@@ -1,10 +1,9 @@
 import yaml
-from pathlib import Path
 from src.core.models import GoldenItem
+from src.core.paths import GOLDEN_SET_PATH
 
 def golden_set_loader():
-    file_path = Path(__file__).parent.parent.parent / "data" / "eval" / "golden_set.yaml"
-    with open(file_path, "r", encoding="utf-8") as f:
+    with open(GOLDEN_SET_PATH, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
     items = data["items"]

@@ -1,11 +1,9 @@
 import argparse
-from pathlib import Path
 
+from src.core.paths import RUNS_PATH
 from src.evaluation.generation_scoring import evaluate_generation, summarize_generation
 from src.evaluation.golden_set_loader import golden_set_loader
-from src.evaluation.retrieval_scoring import load_latest_records
-
-ROOT = Path(__file__).resolve().parent.parent
+from src.utils.run_logger import load_latest_records
 
 
 def print_report(run_id: str, config: dict, summary: dict) -> None:
@@ -37,8 +35,7 @@ def print_format_report(summary: dict) -> None:
 
 
 def generation_eval(run_id: str) -> None:
-    log_path = ROOT / "data" / "runs" / "runs.jsonl"
-    records = load_latest_records(log_path, run_id, success_only=True)
+    records = load_latest_records(RUNS_PATH, run_id, success_only=True)
     if not records:
         raise ValueError(f"No SUCCESS records found for run_id {run_id}")
     config = next(iter(records.values()))["config"]

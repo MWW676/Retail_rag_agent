@@ -1,27 +1,20 @@
 import argparse
 import logging
-import os
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
 from src.core.config import load_config
-from src.models.embedding_client import GeminiEmbedder
-from src.models.gemini_client import GeminiClient
+from src.core.paths import CONFIGS_DIR
 from src.pipeline import retail_rag_agent
-from src.retrieval.retriever import Retriever
-from src.storage.vector_store import ChromaStore
+from src.wiring import build_llm, build_retriever
 
-ROOT = Path(__file__).resolve().parent
-DEFAULT_CONFIG = ROOT / "configs" / "retrieved.yaml"
+DEFAULT_CONFIG = CONFIGS_DIR / "retrieved.yaml"
 
 
 def ask(question: str, config_path: Path) -> None:
     """Answer one customer question with the RAG assistant and print the answer and its evidence."""
     config = load_config(config_path)
-    api_key = os.getenv("GEMINI_API_KEY")
-    embedder = GeminiEmbedder(api_key=api_key, embedding_model=config.embedding_model)
-    llm = GeminiClient(api_key=api_key, llm_model=config.llm_model)
-    retriever = Retriever(embedder, ChromaStore(chunk_size=config.chunk_size), config.top_k)
+    llm = build_llm(config.llm_model)
+    retriever = build_retriever(config)
 
     retrieved, result, timings = retail_rag_agent(question, retriever, llm, config)
     if result["status"] != "SUCCESS":
@@ -40,7 +33,6 @@ def ask(question: str, config_path: Path) -> None:
 
 def main():
     logging.basicConfig(level=logging.WARNING)
-    load_dotenv()
     parser = argparse.ArgumentParser(description="Ask the retail assistant one question.")
     parser.add_argument("--question", required=True)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)

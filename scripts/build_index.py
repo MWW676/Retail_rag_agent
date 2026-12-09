@@ -1,14 +1,12 @@
 import argparse
-import os
 import logging
-from dotenv import load_dotenv
-from pathlib import Path
 from src.core.config import load_config
 from src.core.models import Chunk
+from src.core.paths import CONFIGS_DIR
 from src.ingestion.loader import load_knowledge_base
 from src.ingestion.chunker import chunk_documents
-from src.models.embedding_client import GeminiEmbedder
 from src.storage.vector_store import ChromaStore
+from src.wiring import build_embedder
 
 logging.basicConfig(level=logging.INFO)
 
@@ -21,11 +19,11 @@ def embedding_text(chunk: Chunk, heading_prefix: bool) -> str:
     return f"{chunk.section.replace('>', ' > ')}\n{chunk.text}"
 
 
-def build_index(api_key: str, embedding_model: str, chunk_size: int | None, heading_prefix: bool = False) -> None:
+def build_index(embedding_model: str, chunk_size: int | None, heading_prefix: bool = False) -> None:
     chunks = chunk_documents(load_knowledge_base(), chunk_size)
     print(f"Chunk size:{chunk_size}, heading_prefix:{heading_prefix}, chunk counts:{len(chunks)}")
 
-    embedder = GeminiEmbedder(api_key, embedding_model)
+    embedder = build_embedder(embedding_model)
     texts = [embedding_text(chunk, heading_prefix) for chunk in chunks]
     embeddings = embedder.embed_documents(texts)
 
@@ -47,12 +45,8 @@ def main() -> None:
                         help="Embed 'section path + text' instead of text only; writes a separate '_h' collection.")
     args = parser.parse_args()
 
-    load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    config_path = Path(__file__).resolve().parent.parent / "configs" / "config.yaml"
-    app_config = load_config(config_path)
-    build_index(api_key, app_config.embedding_model, args.chunk_size, args.heading_prefix)
+    app_config = load_config(CONFIGS_DIR / "config.yaml")
+    build_index(app_config.embedding_model, args.chunk_size, args.heading_prefix)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,22 @@
+{
+  "title": "Chunk size x k, retrieval only (42 questions with required facts)",
+  "source": "scripts.retrieval_sweep, run on 2026-12-05; one run, one embedding model (gemini-embedding-001), exact (source, section) matching",
+  "n_questions": 42,
+  "evidence": "One run, no significance test. One question is about 2.4 percentage points.",
+  "ks": [3, 5, 10, 20],
+  "variants": [
+    {"label": "200", "chunk_size": 200, "heading_prefix": false, "n_chunks": 93, "hits": {"3": 15, "5": 26, "10": 32, "20": 39}, "chars_at_5": 721},
+    {"label": "300", "chunk_size": 300, "heading_prefix": false, "n_chunks": 68, "hits": {"3": 19, "5": 26, "10": 34, "20": 39}, "chars_at_5": 1015},
+    {"label": "500", "chunk_size": 500, "heading_prefix": false, "n_chunks": 50, "hits": {"3": 12, "5": 19, "10": 33, "20": 40}, "chars_at_5": 1273},
+    {"label": "none", "chunk_size": null, "heading_prefix": false, "n_chunks": 41, "hits": {"3": 10, "5": 18, "10": 30, "20": 37}, "chars_at_5": 1347},
+    {"label": "200 + heading", "chunk_size": 200, "heading_prefix": true, "n_chunks": 93, "hits": {"3": 10, "5": 15, "10": 25, "20": 34}, "chars_at_5": 733},
+    {"label": "300 + heading", "chunk_size": 300, "heading_prefix": true, "n_chunks": 68, "hits": {"3": 11, "5": 16, "10": 24, "20": 37}, "chars_at_5": 974}
+  ],
+  "findings": [
+    {"text": "At k=5, 300 characters finds 7 more questions than 500 and loses none (g016, g022, g024, g032, g045, g048, g049).", "strength": "one run"},
+    {"text": "200 versus 300 is a tie at k=5: 4 gained, 4 lost.", "strength": "one run"},
+    {"text": "The gain is not caused by longer context: 300 uses 1015 characters at k=5, 500 uses 1273.", "strength": "one run"},
+    {"text": "Adding the section path to the text that is embedded lowers Hit@5 by 11 (200) and 10 (300) questions and helps none. The cause (a long shared prefix makes policy chunks look alike) is a hypothesis, not tested.", "strength": "one run; mechanism untested"},
+    {"text": "12 questions are missed at k=5 under every variant (g004, g009, g012, g019, g026, g029, g030, g042, g043, g044, g046, g050); all gold sections are in policy.md.", "strength": "one run"}
+  ]
+}

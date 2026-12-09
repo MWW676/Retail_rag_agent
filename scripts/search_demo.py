@@ -1,10 +1,7 @@
-import os
-from pathlib import Path
-from dotenv import load_dotenv
 from src.core.config import load_config
-from src.storage.vector_store import ChromaStore
-from src.models.embedding_client import GeminiEmbedder
+from src.core.paths import CONFIGS_DIR
 from src.retrieval.retriever import Retriever
+from src.wiring import build_retriever
 
 def search_demo(query: str, retriever: Retriever, k: int) -> None:
     retrieved_results = retriever.retrieve(query)
@@ -22,14 +19,8 @@ if __name__ == "__main__":
         "Do you offer gift wrapping?"
     ]
 
-    load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY")
-    config_path = Path(__file__).resolve().parent.parent / "configs" / "config.yaml"
-    app_config = load_config(config_path)
-
-    embedder = GeminiEmbedder(api_key=api_key, embedding_model=app_config.embedding_model)
-    vector_store = ChromaStore(chunk_size=app_config.chunk_size)
-    retriever = Retriever(embedder, vector_store, app_config.top_k)
+    app_config = load_config(CONFIGS_DIR / "config.yaml")
+    retriever = build_retriever(app_config)
 
     for question in question_list:
         search_demo(question, retriever, app_config.top_k)

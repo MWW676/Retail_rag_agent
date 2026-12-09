@@ -2,7 +2,7 @@ import json
 
 from src.core.models import GoldenItem
 from src.evaluation.generation_scoring import evaluate_generation, summarize_generation
-from src.evaluation.retrieval_scoring import load_latest_records
+from src.utils.run_logger import load_latest_records
 
 
 def make_item(item_id, category="direct"):

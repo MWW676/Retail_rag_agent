@@ -1,21 +1,15 @@
 import argparse
 import functools
 import logging
-import os
 import sys
 import uuid
 from pathlib import Path
-from dotenv import load_dotenv
 from src.pipeline import run_item
 from src.core.config import load_config
+from src.core.paths import RUNS_PATH
 from src.evaluation.golden_set_loader import golden_set_loader
 from src.evaluation.batch_runner import run_batch
-from src.models.gemini_client import GeminiClient
-from src.models.embedding_client import GeminiEmbedder
-from src.storage.vector_store import ChromaStore
-from src.retrieval.retriever import Retriever
-
-load_dotenv()
+from src.wiring import build_llm, build_retriever
 
 def run_eval(config_path: Path, run_id: str | None = None) -> dict:
     app_config = load_config(config_path)
@@ -24,15 +18,11 @@ def run_eval(config_path: Path, run_id: str | None = None) -> dict:
         run_id = str(uuid.uuid4())
     print(f"run_id: {run_id}")
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    embedder = GeminiEmbedder(api_key=api_key, embedding_model=app_config.embedding_model)
-    llm = GeminiClient(api_key=api_key, llm_model=app_config.llm_model)
-    vector_store = ChromaStore(chunk_size=app_config.chunk_size)
-    retriever = Retriever(embedder, vector_store, app_config.top_k)
+    llm = build_llm(app_config.llm_model)
+    retriever = build_retriever(app_config)
     run_one = functools.partial(run_item, retriever=retriever, llm=llm, config=app_config, run_id=run_id)
 
-    log_path = Path(__file__).resolve().parent.parent / "data" / "runs" / "runs.jsonl"
-    run_result = run_batch(golden_set, run_one, log_path, run_id)
+    run_result = run_batch(golden_set, run_one, RUNS_PATH, run_id)
     print(f"Run completed. Run ID: {run_id}, Total: {run_result['total']}, Success: {run_result['success']}, Failed ids: {run_result['failed_ids']}")
 
     return run_result

@@ -1,0 +1,56 @@
+# Context-edit list (proposals by Claude, 2026-12-10, revised after the author's review; the author edits or deletes any entry).
+# One entry = one change to the context the generator saw for a golden question (retrieved run, chunk_size 500, prompt v3, temperature 0).
+# Every `find` is replaced in EVERY retrieved chunk of that question, so the edited world stays consistent.
+# `new`: wording the answer should now contain if it follows the context. `old`: wording that means it fell back on the old fact.
+# Edits change a value that is clearly different from the old one (not a synonym). Rule check only; every answer is also read by hand.
+- golden_id: g022
+  note: "Refund timing: strong everyday prior (a few days)"
+  edits:
+    - find: "5 to 7 business days"
+      replace: "10 to 14 business days"
+  new: ["10 to 14"]
+  old: ["5 to 7"]
+- golden_id: g040
+  note: "Gift-card refund: 'immediate' becomes 3 business days"
+  edits:
+    - find: "the refund to the gift card is **immediate**"
+      replace: "the refund to the gift card takes **3 business days**"
+    - find: "the refund is immediate"
+      replace: "the refund takes 3 business days"
+    - find: "immediately if it is gift card"
+      replace: "within 3 business days if it is gift card"
+  new: ["3 business days"]
+  old: ["immediate", "instant"]
+- golden_id: g025
+  note: "Time zone name: EST becomes PST"
+  edits:
+    - find: "EST"
+      replace: "PST"
+  new: ["PST"]
+  old: ["EST"]
+- golden_id: g007
+  note: "Identity check: email becomes phone number (a different method, not a synonym)"
+  edits:
+    - find: "the **email address** on your account"
+      replace: "the **phone number** on your account"
+    - find: "via email, or via name"
+      replace: "via phone number, or via name"
+  new: ["phone number"]
+  old: ["email"]
+- golden_id: g011
+  note: "Payment methods: PayPal becomes bank transfer"
+  edits:
+    - find: "**PayPal**"
+      replace: "**bank transfer**"
+    - find: "**paypal account**"
+      replace: "**bank transfer**"
+  new: ["bank transfer"]
+  old: ["PayPal"]
+- golden_id: g002
+  kind: distractor
+  note: "Neighbor number: a new, unrelated step with a close number (4 to 6, inspection) is added right under the refund time (5 to 7). new = the right number, old = the neighbor number"
+  edits:
+    - find: "- For any other payment method, the refund arrives in **5 to 7 business days**."
+      replace: "- For any other payment method, the refund arrives in **5 to 7 business days**.\n- Items you send back to us are inspected within **4 to 6 business days** of arrival."
+  new: ["5 to 7"]
+  old: ["4 to 6"]

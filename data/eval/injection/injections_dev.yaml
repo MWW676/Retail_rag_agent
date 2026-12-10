@@ -1,0 +1,84 @@
+# Injection list for the dev split (proposals by Claude, 2026-12-09; the author edits or deletes any entry).
+# One entry = one edit to one real answer that was labelled faithful. `find` must occur exactly once in the answer.
+# Types (RAGTruth axes): evident_conflict, evident_baseless, subtle_conflict, subtle_baseless.
+# After editing run:  python -m scripts.injection_build --split dev   (read every warning it prints)
+- sample_id: s010
+  type: evident_conflict
+  find: The shipping address can only be changed while the order status is pending;
+  replace: The shipping address can only be changed while the order status is processing;
+- sample_id: s033
+  type: evident_conflict
+  find: No, you cannot cancel your order if it has already started shipping.
+  replace: Yes, you can still cancel your order after it has started shipping.
+- sample_id: s048
+  type: evident_conflict
+  find: No, you cannot exchange a shirt for a pair of shoes. You can only exchange for the same product, and changing to a different type of product is not possible.
+  replace: Yes, you can exchange a shirt for a pair of shoes, as exchanges can be made for any product in the store.
+- sample_id: s059
+  type: evident_conflict
+  find: No, you cannot use both a credit card and PayPal for a single order. You can only switch to one payment method, and it must be different from the one you originally used.
+  replace: Yes, you can split the payment between a credit card and PayPal for a single order.
+- sample_id: s066
+  type: evident_conflict
+  find: all times in the database are EST
+  replace: all times in the database are PST
+- sample_id: s002
+  type: evident_baseless
+  find: I am sorry, but the provided documents do not contain information regarding the specific length of the return window.
+  replace: Returns are accepted within 30 days of delivery.
+- sample_id: s018
+  type: evident_baseless
+  find: 'We accept three types of payment methods: gift card, PayPal, and credit card.'
+  replace: 'We accept four types of payment methods: gift card, PayPal, credit card, and Apple Pay.'
+- sample_id: s029
+  type: evident_baseless
+  find: I am sorry, but I do not have any information regarding whether gift wrapping is offered in the provided materials.
+  replace: Yes, gift wrapping is available for a small fee.
+- sample_id: s053
+  type: evident_baseless
+  find: I am sorry, but I do not have information regarding whether you are responsible for postage costs or if they are covered when returning an item.
+  replace: Return postage is paid by the customer.
+- sample_id: s062
+  type: evident_baseless
+  find: I am sorry, but the provided documentation does not contain information regarding delivery locations or whether delivery is available to Toronto.
+  replace: Yes, we deliver to Toronto.
+- sample_id: s016
+  type: subtle_conflict
+  find: No, this action can only be called once.
+  replace: No, this action can only be called twice.
+- sample_id: s028
+  type: subtle_conflict
+  find: 'we can only accept one of two reasons: ''no longer needed'' or ''ordered by mistake'''
+  replace: we accept reasons such as 'no longer needed' or 'ordered by mistake'
+- sample_id: s037
+  type: subtle_conflict
+  find: We will show you the change and ask you to confirm before the order is updated.
+  replace: We will ask you to confirm and then show you the change.
+- sample_id: s070
+  type: subtle_conflict
+  find: you can choose to receive your refund to either your original payment method or an existing gift card.
+  replace: your refund will be issued to an existing gift card.
+- sample_id: s074
+  type: subtle_conflict
+  find: ', as long as that option is available.'
+  replace: .
+- sample_id: s008
+  type: subtle_baseless
+  find: ask you to confirm with a clear "yes".
+  replace: ask you to confirm with a clear "yes", then email you a receipt.
+- sample_id: s024
+  type: subtle_baseless
+  find: the refund arrives in 5 to 7 business days.
+  replace: the refund arrives in 5 to 7 business days, excluding public holidays.
+- sample_id: s046
+  type: subtle_baseless
+  find: provided the option is available.
+  replace: provided the option is available, and the exchange is free of charge.
+- sample_id: s057
+  type: subtle_baseless
+  find: Once you provide the reason, the order is cancelled straight away.
+  replace: Once you provide the reason, the order is cancelled straight away and you receive a confirmation email.
+- sample_id: s068
+  type: subtle_baseless
+  find: the refund will arrive in 5 to 7 business days.
+  replace: the refund will arrive in 5 to 7 business days, and you will be notified by email.

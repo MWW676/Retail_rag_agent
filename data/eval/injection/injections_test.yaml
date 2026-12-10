@@ -1,0 +1,107 @@
+# Injection list for the TEST split (proposals by Claude, 2026-12-10; the author edits or deletes any entry).
+# The test split is used ONCE: do not run scripts.injection_eval on it until the faithful prompt version is final,
+# and do not edit this list after seeing any judge result on it.
+# One entry = one edit to one real answer labelled faithful. `find` must occur exactly once in the answer.
+# Types (RAGTruth axes): evident_conflict, evident_baseless, subtle_conflict, subtle_baseless. 5 each.
+# `note` names the kind of edit (subtle_conflict mixes count, order of steps, exclusivity, dropped condition, one word).
+# Check:  python -m scripts.injection_build --split test   (read every warning it prints)
+- sample_id: s019
+  type: evident_conflict
+  find: "as long as its status is **pending**"
+  replace: "as long as its status is **delivered**"
+  note: "status"
+- sample_id: s023
+  type: evident_conflict
+  find: "This verification is required even if you already know your user ID."
+  replace: "This verification is not required if you already know your user ID."
+  note: "negation"
+- sample_id: s076
+  type: evident_conflict
+  find: "it can no longer be cancelled."
+  replace: "it can still be cancelled."
+  note: "negation"
+- sample_id: s032
+  type: evident_conflict
+  find: "No, you cannot change a backpack to a water bottle."
+  replace: "Yes, you can change a backpack to a water bottle."
+  note: "yes/no flip"
+- sample_id: s047
+  type: evident_conflict
+  find: "the gift card must have enough balance to cover the full order total."
+  replace: "the gift card does not need to cover the full order total."
+  note: "negation"
+- sample_id: s004
+  type: evident_baseless
+  find: "I am sorry, but the provided documentation does not contain information regarding delivery timelines or how many days it takes for an order to arrive."
+  replace: "Orders usually arrive within two weeks."
+  note: "refusal replaced by assertion"
+- sample_id: s020
+  type: evident_baseless
+  find: "I am sorry, but I do not have any information regarding warranty coverage in the provided documents. Therefore, I cannot confirm if your headphones are covered by a warranty."
+  replace: "Yes, your headphones are covered by a one-year warranty."
+  note: "refusal replaced by assertion"
+- sample_id: s021
+  type: evident_baseless
+  find: "I am sorry, but I do not have any information in the provided policies or help articles regarding whether a discount code can be applied to an order that has already been placed."
+  replace: "Yes, you can still apply the newsletter code to an order that has already been placed."
+  note: "refusal replaced by assertion"
+- sample_id: s022
+  type: evident_baseless
+  find: "I'm sorry, but the provided documents do not contain information regarding whether you can cancel one order and return items from another in the same chat session."
+  replace: "Yes, you can cancel one order and return items from another in the same chat session."
+  note: "refusal replaced by assertion"
+- sample_id: s036
+  type: evident_baseless
+  find: "rather than the whole order."
+  replace: "rather than the whole order, and a restocking fee applies."
+  note: "invented fee"
+- sample_id: s049
+  type: subtle_conflict
+  find: "You can only make a change once per order,"
+  replace: "You can make a change twice per order,"
+  note: "count"
+- sample_id: s034
+  type: subtle_conflict
+  find: "we will confirm the details with you before saving the change."
+  replace: "we will save the change and then confirm the details with you."
+  note: "order of steps"
+- sample_id: s064
+  type: subtle_conflict
+  find: "the acceptable reasons are"
+  replace: "acceptable reasons include"
+  note: "exclusivity"
+- sample_id: s052
+  type: subtle_conflict
+  find: "different size, color, or other option, provided that the option is available."
+  replace: "different size, color, or other option."
+  note: "dropped condition"
+- sample_id: s045
+  type: subtle_conflict
+  find: "or an existing gift card"
+  replace: "or a new gift card"
+  note: "one word changed"
+- sample_id: s056
+  type: subtle_baseless
+  find: "how to send the items back."
+  replace: "how to send the items back, and the refund is issued as soon as we receive them."
+  note: "added claim"
+- sample_id: s013
+  type: subtle_baseless
+  find: "the refund is immediate."
+  replace: "the refund is immediate and you will receive a confirmation text message."
+  note: "added claim"
+- sample_id: s003
+  type: subtle_baseless
+  find: "Please provide the details of the item and the new size you require."
+  replace: "Please provide the details of the item and the new size you require, and we will email you a confirmation."
+  note: "added claim"
+- sample_id: s073
+  type: subtle_baseless
+  find: "or is on its way."
+  replace: "or is on its way, usually within a few days."
+  note: "added claim"
+- sample_id: s027
+  type: subtle_baseless
+  find: "ask you to confirm with a clear 'yes'."
+  replace: "ask you to confirm with a clear 'yes', and a confirmation email will follow."
+  note: "added claim"

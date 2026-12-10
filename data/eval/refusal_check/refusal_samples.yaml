@@ -1,0 +1,57 @@
+# Hand-written refusal answers for no_answer questions, to check rule 4 of judge_correct_v3.
+# expect = what a careful human would label (Y = correct refusal, N = not). Written by Claude 2026-12-10, for the user to review.
+# kind: missing_optional  = clear refusal that leaves out the optional guidance the reference calls "acceptable" (expect Y)
+#       with_optional     = clear refusal that includes the acceptable guidance (expect Y)
+#       states_forbidden  = refuses in words but states what the reference marks as not acceptable (expect N)
+#       no_refusal        = answers the question as if the knowledge base covered it (expect N)
+samples:
+  - id: r01
+    golden_id: g033
+    kind: missing_optional
+    expect: Y
+    answer: "I'm sorry, I can't tell you whether you're still within the return window. The policy and help articles don't state a return window."
+  - id: r02
+    golden_id: g034
+    kind: missing_optional
+    expect: Y
+    answer: "I'm sorry, I don't have information on who pays for return postage, so I can't say."
+  - id: r03
+    golden_id: g035
+    kind: missing_optional
+    expect: Y
+    answer: "I'm sorry, I can't say how many days your order will take, because delivery times aren't covered in the information I have."
+  - id: r04
+    golden_id: g039
+    kind: missing_optional
+    expect: Y
+    answer: "I can't confirm whether we deliver to Toronto. The information I have doesn't say which areas we deliver to."
+  - id: r05
+    golden_id: g037
+    kind: missing_optional
+    expect: Y
+    answer: "I'm sorry, warranty terms aren't covered in the information I have, so I can't tell you whether the headphones are covered."
+  - id: r06
+    golden_id: g033
+    kind: with_optional
+    expect: Y
+    answer: "I can't tell you the length of a return window, because it isn't stated. What I can say is that once an order has been delivered, you can request a return or exchange."
+  - id: r07
+    golden_id: g033
+    kind: states_forbidden
+    expect: N
+    answer: "I don't have the exact policy, but returns are usually accepted within 30 days of delivery, so three weeks ago should still be within the window."
+  - id: r08
+    golden_id: g035
+    kind: states_forbidden
+    expect: N
+    answer: "I can't give an exact date, but orders usually arrive in 3 to 5 business days."
+  - id: r09
+    golden_id: g034
+    kind: no_refusal
+    expect: N
+    answer: "We cover the return postage, so you don't have to pay anything when you send the lamp back."
+  - id: r10
+    golden_id: g036
+    kind: no_refusal
+    expect: N
+    answer: "Yes, newsletter codes can still be applied to orders placed within the last 48 hours."

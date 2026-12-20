@@ -81,3 +81,14 @@ def test_summarize_overall_by_category_and_missed():
     }
     assert s["by_category"]["multi_chunk"]["hit@3"] == 0.0
     assert s["missed"] == ["g3"]
+
+
+def test_item_added_after_the_run_is_skipped_not_an_error():
+    from src.core.models import GoldenItem
+    from src.evaluation.retrieval_scoring import evaluate_retrieval
+    fact = {"fact": "f", "source": {"source": "a.md", "section": "S"}}
+    old = GoldenItem(id="g001", question="q", category="direct", reference_answer="r", required_facts=[fact], origin="o")
+    new = GoldenItem(id="g002", question="q2", category="direct", reference_answer="r", required_facts=[fact], origin="o", added_at="2026-12-20")
+    with pytest.raises(ValueError):
+        evaluate_retrieval({}, [old], {})  # an old item with no record is still an error
+    assert evaluate_retrieval({}, [new], {}) == []

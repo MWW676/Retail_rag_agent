@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Retail Support RAG · Ask</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27 fill=%27none%27 stroke=%27%2322E4FF%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 11h16v8a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z%27/%3E%3Cpath d=%27M22 13h2a3 3 0 0 1 0 6h-2%27/%3E%3Cpath d=%27M11 4v3M16 4v3%27/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#070B14;--panel:rgba(12,20,36,.72);--panel-solid:#0C1424;
+  --text:#E6F1FF;--text-secondary:#9FB3CC;--text-muted:#6F86A3;
+  --accent:#22E4FF;--accent-soft:rgba(34,228,255,.10);--violet:#8B5CF6;
+  --warn:#FFB347;--danger:#FF4D6D;--good:#2BD99F;
+  --border:rgba(34,228,255,.22);--border-strong:rgba(159,179,204,.35);--hair:rgba(159,179,204,.2);
+  --surface-1:rgba(159,179,204,.1);
+  --font:'Space Grotesk',-apple-system,"Segoe UI",sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:16px/1.6 var(--font);background:var(--bg)}
+button{font:inherit;color:inherit}
+.page{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(900px 520px at 78% 12%,rgba(34,228,255,.13),transparent 62%),radial-gradient(700px 420px at 8% 92%,rgba(139,92,246,.16),transparent 60%),var(--bg)}
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding:0 32px}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center;padding:28px 0}
+.brand{display:flex;align-items:center;gap:12px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0}
+.brand span{font-weight:700;font-size:20px;letter-spacing:.02em;color:var(--text)}
+.topnav{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
+.topnav span{color:var(--text-secondary);padding:2px 0;border-bottom:1.5px solid transparent}
+.topnav span.active{color:var(--text);border-bottom-color:var(--accent)}
+.topnav span.soon{opacity:.45;cursor:default}
+.badge{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(34,228,255,.35);font:12px var(--mono);color:var(--accent)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.mono{font-family:var(--mono);font-size:12px}
+.dim{color:var(--text-secondary)}
+.kicker{font:13px var(--mono);letter-spacing:.14em;color:var(--accent)}
+main{flex:1}
+
+/* ---------- home ---------- */
+.home{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;padding:7vh 0 6vh}
+.home h1{margin:0;font-size:clamp(40px,5vw,68px);line-height:1.02;font-weight:700;letter-spacing:-.02em}
+.home h1 span{color:var(--accent)}
+.home .lead{margin:0;font-size:18px;color:var(--text-secondary);max-width:600px;text-wrap:balance}
+.search{display:flex;align-items:center;gap:8px;width:100%;max-width:760px;padding:7px 7px 7px 24px;border-radius:999px;border:1px solid rgba(34,228,255,.38);background:var(--panel);box-shadow:0 0 60px rgba(34,228,255,.10)}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 70px rgba(34,228,255,.18)}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:18px;padding:10px 0}
+.search input::placeholder{color:var(--text-muted)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 26px;border-radius:999px;border:0;cursor:pointer;background:var(--accent);color:#04101C;font-weight:700;font-size:16px}
+.btn:hover{background:#8BF2FF}
+.chiprow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px}
+.cfgline{font:12px var(--mono);color:var(--text-muted);margin-top:36px}
+.qchip{padding:9px 16px;border-radius:999px;border:1px solid rgba(159,179,204,.3);background:transparent;color:var(--text-secondary);font-size:14px;cursor:pointer;text-align:left}
+.qchip:hover{border-color:var(--accent);color:var(--text)}
+.notice{padding:9px 14px;border-radius:12px;background:rgba(255,179,71,.1);color:var(--warn);font:12px/1.5 var(--mono);border:1px solid rgba(255,179,71,.35);max-width:760px;text-align:left}
+
+/* ---------- result ---------- */
+.res-top{display:flex;align-items:center;gap:20px;padding:0 0 18px}
+.res-top .search{max-width:none;flex:1;padding:4px 4px 4px 20px}
+.res-top .search input{font-size:16px;padding:8px 0}
+.res-top .btn{min-height:38px;padding:6px 22px;font-size:15px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.sticky{position:sticky;top:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px 20px}
+.card.glow{border-color:rgba(34,228,255,.28);box-shadow:0 0 50px rgba(34,228,255,.08)}
+.card h3{font:12px var(--mono);letter-spacing:.14em;color:var(--accent);margin:0}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:0 0 14px}
+.answer{font-size:22px;line-height:1.55;margin:0;font-weight:500}
+mark{background:none;color:inherit;border-radius:6px;padding:2px 0;transition:background .2s,box-shadow .2s}
+.hl-faith mark{background:rgba(43,217,159,.2);box-shadow:inset 0 -2px 0 var(--good);padding:2px 6px}
+.ans-note{display:none;margin-top:12px;font:12px/1.5 var(--mono);color:var(--good)}
+.hl-faith .ans-note{display:block}
+.btn-s{font:12px var(--mono);padding:5px 12px;border-radius:999px;border:1px solid rgba(159,179,204,.35);background:transparent;color:var(--text-secondary);cursor:pointer}
+.btn-s:hover{border-color:var(--accent);color:var(--accent)}
+.runstat{display:flex;align-items:center;gap:12px;font:12px var(--mono);color:var(--text-secondary)}
+.runstat b{color:var(--good);font-weight:500}
+.runstat b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:8px}
+
+/* run trace */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}
+.stage .rail{display:flex;align-items:center;margin-bottom:12px}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 14px var(--mono);border:1px solid var(--border-strong);color:var(--text-muted);transition:all .3s}
+.line{flex:1;height:2px;background:var(--hair);margin:0 12px;position:relative;overflow:hidden;border-radius:2px}
+.line i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.stage.on .dot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);box-shadow:0 0 20px rgba(34,228,255,.25)}
+.stage.done .line i{transform:scaleX(1)}
+.stage .st-body{opacity:.35;transition:opacity .3s;padding-right:12px}
+.stage.on .st-body{opacity:1}
+.st-title{font-weight:700;font-size:15px}
+.st-ok{font:12px var(--mono);color:var(--good);margin-top:2px}
+.st-meta{font:12px var(--mono);color:var(--text-secondary);margin-top:2px}
+.brace{border:1px solid var(--hair);border-top:0;border-radius:0 0 12px 12px;margin-top:10px;padding:8px 12px;text-align:center;margin-right:12px;opacity:.35;transition:opacity .3s}
+.brace.on{opacity:1;border-color:rgba(34,228,255,.4)}
+.brace .tm{font-size:16px;font-weight:700;line-height:1.3}
+.brace .lb{font:11px var(--mono);letter-spacing:.08em;color:var(--text-secondary)}
+
+/* checks */
+.metrics{display:flex;flex-direction:column;gap:10px}
+.metric{border:1px solid var(--hair);border-radius:12px;background:rgba(7,11,20,.4);overflow:hidden;transition:border-color .15s}
+.metric:hover{border-color:var(--border-strong)}
+.metric.open{border-color:rgba(34,228,255,.5)}
+.mhead{display:grid;grid-template-columns:128px 112px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;padding:13px 14px;background:none;border:0;cursor:pointer;text-align:left}
+.mlabel{font:11px var(--mono);letter-spacing:.12em;color:var(--text-secondary)}
+.mval{font-size:18px;font-weight:700}
+.msub{font-size:12px;color:var(--text-muted);line-height:1.4}
+.chev{color:var(--text-muted);transition:transform .2s;font-size:12px}
+.metric.open .chev{transform:rotate(180deg);color:var(--accent)}
+.mbody{display:none;padding:14px 16px 16px;border-top:1px solid var(--hair);font-size:14px;line-height:1.55}
+.metric.open .mbody{display:block}
+.mbody h4{margin:14px 0 6px;font:11px var(--mono);letter-spacing:.12em;color:var(--text-secondary);font-weight:400}
+.mbody h4:first-child{margin-top:0}
+.mbody p{margin:0;color:var(--text)}
+.mbody .why{color:var(--text-secondary);font-size:13px}
+.row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--hair)}
+.row:first-of-type{border-top:0}
+.rk{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font:500 12px var(--mono)}
+.rk.no{border-color:var(--border-strong);color:var(--text-muted)}
+.row .tx{min-width:0;flex:1}
+.row .src{font:12px var(--mono);color:var(--text-secondary);word-break:break-all}
+.chip{flex:none;font:11px var(--mono);padding:2px 10px;border-radius:999px;border:1px solid}
+.chip.ok{color:var(--good);border-color:rgba(43,217,159,.5);background:rgba(43,217,159,.1)}
+.chip.miss{color:var(--warn);border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.1)}
+.chip.bad{color:var(--danger);border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.1)}
+.labels{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 4px}
+.lab{font-size:14px}.lab span{font:11px var(--mono);letter-spacing:.1em;color:var(--text-secondary);margin-right:8px}
+.note{margin:6px 2px 0!important;font-size:12px;line-height:1.5;color:var(--text-muted)!important}
+.bul{margin:0;padding-left:20px}.bul li{margin:2px 0}
+.hl-ref{background:rgba(34,228,255,.14);box-shadow:inset 3px 0 0 var(--accent);padding:10px 14px;border-radius:8px}
+.good{color:var(--good)}.bad{color:var(--danger)}.amber{color:var(--warn)}.cy{color:var(--accent)}.na{color:var(--text-muted)}
+
+/* chunks */
+.chunks{display:flex;flex-direction:column;gap:10px}
+.chunk{display:flex;gap:14px;padding:12px 14px;border:1px solid var(--hair);border-radius:14px;background:rgba(7,11,20,.35);transition:border-color .2s,box-shadow .2s,opacity .2s,background .2s}
+.chunk:hover{border-color:var(--border-strong)}
+.chunk.is-cited{border-color:rgba(34,228,255,.35)}
+.chunks[data-focus="citations"] .chunk:not(.is-cited),.chunks[data-focus="gold"] .chunk:not(.is-gold){opacity:.35}
+.chunks[data-focus="citations"] .chunk.is-cited{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 30px rgba(34,228,255,.25);background:var(--accent-soft)}
+.chunks[data-focus="gold"] .chunk.is-gold{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet),0 0 30px rgba(139,92,246,.3);background:rgba(139,92,246,.1)}
+.rank{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font:500 15px var(--mono)}
+.cbody{min-width:0;flex:1}
+.crow1{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.csrc{font:12px var(--mono);color:var(--text);word-break:break-all;min-width:0}
+.crow2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 8px}
+.csec{font-size:13px;color:var(--text-secondary)}
+.crow3{display:flex;gap:12px;align-items:flex-start}
+.tag{font:10px var(--mono);letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid rgba(159,179,204,.3);color:var(--text-secondary)}
+.tag.cited{color:var(--accent);border-color:rgba(34,228,255,.55);background:var(--accent-soft)}
+.tag.gold{color:#B79DFF;border-color:rgba(139,92,246,.6);background:rgba(139,92,246,.14)}
+.tag.old{color:var(--warn);border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.1)}
+.score{display:flex;flex:none;align-items:center;gap:8px;font:11px var(--mono);color:var(--text-secondary)}
+.score .bar{width:56px;height:5px;border-radius:3px;background:var(--surface-1);overflow:hidden}
+.score .bar i{display:block;height:100%;background:var(--accent)}
+.ctext{font-size:14px;line-height:1.55;color:var(--text-secondary);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;flex:1;min-width:0}
+.chunk.open .ctext{display:block;-webkit-line-clamp:unset;color:var(--text)}
+.more{display:none;flex:none;margin-top:3px;font:11px var(--mono);color:var(--accent);cursor:pointer;user-select:none;white-space:nowrap}
+.chunk.clip .more{display:block}.chunk.clip{cursor:pointer}
+.more .m2{display:none}.chunk.open .more .m1{display:none}.chunk.open .more .m2{display:inline}
+.legend{margin-top:12px;font-size:12px;color:var(--text-muted)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="page"><div class="wrap">
+  <header class="top">
+    <button class="brand" id="brand" aria-label="Home">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h16v8a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z"/><path d="M22 13h2a3 3 0 0 1 0 6h-2"/><path d="M11 4v3M16 4v3"/></svg>
+      <span>Retail Support RAG</span>
+    </button>
+    <nav class="topnav">
+      <span class="active">Ask</span><span class="soon" title="Next page">Knowledge base</span><span class="soon" title="Next page">Retrieval</span><span class="soon" title="Next page">Generation</span><span class="soon" title="Next page">Prompts</span><span class="soon" title="Next page">Dashboard</span><span class="soon" title="Next page">Experiments</span>
+    </nav>
+    <div class="badge"><i></i>REPLAY MODE</div>
+  </header>
+
+  <main id="main"></main>
+  <div style="height:40px"></div>
+</div></div>
+
+<script>
+const DATA = {
+ "run_id": "ad3401cb-8f57-47c2-8ea9-0600b072f4e7",
+ "samples": [
+  {
+   "status": "SUCCESS",
+   "error": null,
+   "error_type": null,
+   "question": "My order already shipped, can I still cancel it?",
+   "config": {
+    "llm_model": "gemma-4-26b-a4b-it",
+    "embedding_model": "gemini-embedding-001",
+    "temperature": 0.0,
+    "chunk_size": 500,
+    "top_k": 5,
+    "prompt_version": "v3",
+    "context_mode": "retrieved"
+   },
+   "mode": "replay",
+   "context_mode": "retrieved",
+   "collection": "policy_cs500",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0",
+     "score": 0.7968229651451111,
+     "source": "02_why_cant_i_cancel_my_order.md",
+     "section": "Why can't I cancel my order?",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-21",
+     "chars": 165,
+     "text": "Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.",
+     "is_gold": true,
+     "is_cited": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "01_how_to_cancel_an_order.md-How to cancel an order-0",
+     "score": 0.7555580735206604,
+     "source": "01_how_to_cancel_an_order.md",
+     "section": "How to cancel an order",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-03",
+     "chars": 130,
+     "text": "You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?>What you can do instead-0",
+     "score": 0.7462814450263977,
+     "source": "02_why_cant_i_cancel_my_order.md",
+     "section": "Why can't I cancel my order?>What you can do instead",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-21",
+     "chars": 134,
+     "text": "If your order is on its way, wait until it is delivered. Once the status shows **delivered**, you can request a return or an exchange.",
+     "is_gold": false,
+     "is_cited": true
+    },
+    {
+     "rank": 4,
+     "chunk_id": "15_cancelling_an_order_reasons_we_accept.md-Cancelling an order: reasons we accept-0",
+     "score": 0.739017903804779,
+     "source": "15_cancelling_an_order_reasons_we_accept.md",
+     "section": "Cancelling an order: reasons we accept",
+     "doc_type": "help_article",
+     "updated_at": "2025-06-19",
+     "chars": 364,
+     "text": "You can cancel an order within **24 hours** of placing it.  \nWhen you cancel a pending order, we ask you to choose a reason. We accept the following:  \n- **No longer needed**\n- **Ordered by mistake**\n- **Found a better price elsewhere**  \nOther reasons can't be accepted.  \nOnce you give us the reason, we cancel the order straight away. You don't need to confirm.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0",
+     "score": 0.7303511500358582,
+     "source": "05_changing_how_you_pay_for_an_order.md",
+     "section": "Changing how you pay for an order>What happens next",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-05",
+     "chars": 255,
+     "text": "We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  \n- **Immediately**, if you originally paid with a gift card.\n- Within **5 to 7 business days** for any other payment method.",
+     "is_gold": false,
+     "is_cited": false
+    }
+   ],
+   "n_context_chunks": 5,
+   "missing_chunk_ids": [],
+   "answer": {
+    "answer": "No, you cannot cancel your order if it has already started shipping. Orders can only be cancelled while they are still in pending status. If your order is already on its way, you should wait until it is delivered, at which point you can request a return or an exchange.",
+    "cited_chunk_ids": [
+     "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0",
+     "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?>What you can do instead-0"
+    ],
+    "refused": false
+   },
+   "tokens": {
+    "prompt_token_count": 1083,
+    "candidates_token_count": 153,
+    "thoughts_token_count": null,
+    "total_token_count": 1236
+   },
+   "timings": {
+    "retrieval_ms": 432,
+    "generation_ms": 4685
+   },
+   "query_point": null,
+   "gold": {
+    "id": "g006",
+    "category": "paraphrase",
+    "reference_answer": "No. Only pending orders can be cancelled. Once the order has moved past pending it can't be cancelled; after it is delivered, a return or exchange can be requested.\n",
+    "required_facts": [
+     {
+      "fact": "Only pending orders can be cancelled",
+      "source": "policy.md",
+      "section": "Retail agent policy>Cancel pending order"
+     },
+     {
+      "fact": "A shipped order is no longer pending (processed)",
+      "source": "02_why_cant_i_cancel_my_order.md",
+      "section": "Why can't I cancel my order?"
+     }
+    ],
+    "notes": "Fact 2: the policy lists order statuses but does not define them."
+   },
+   "label": {
+    "faithful": "Y",
+    "correct": "Y",
+    "note": "",
+    "split": "dev"
+   },
+   "golden_id": "g006",
+   "prompt_chars": 3938,
+   "judge": {
+    "model": "gemini-3.5-flash-lite",
+    "correct": {
+     "verdict": "Y",
+     "reason": "The model response correctly answers the user's question, includes all required facts without contradiction, and aligns with the reference answer.",
+     "prompt": "v2"
+    },
+    "faithful": {
+     "verdict": "Y",
+     "reason": "All factual claims made in the model response are directly supported by the retrieved context.",
+     "prompt": "v3"
+    }
+   },
+   "sample_id": "s033"
+  },
+  {
+   "status": "SUCCESS",
+   "error": null,
+   "error_type": null,
+   "question": "Do you offer gift wrapping?",
+   "config": {
+    "llm_model": "gemma-4-26b-a4b-it",
+    "embedding_model": "gemini-embedding-001",
+    "temperature": 0.0,
+    "chunk_size": 500,
+    "top_k": 5,
+    "prompt_version": "v3",
+    "context_mode": "retrieved"
+   },
+   "mode": "replay",
+   "context_mode": "retrieved",
+   "collection": "policy_cs500",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "07_changing_size_or_color_before_your_order_ships.md-Changing size or color before your order ships>Things to know before you ask-1",
+     "score": 0.6366596817970276,
+     "source": "07_changing_size_or_color_before_your_order_ships.md",
+     "section": "Changing size or color before your order ships>Things to know before you ask",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-12",
+     "chars": 256,
+     "text": "- If the new item costs a different amount, you will need to provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.  \nWe will list all the changes and ask you to confirm before we make them.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "08_exchanging_items_after_delivery.md-Exchanging items after delivery>Rules-0",
+     "score": 0.6075779795646667,
+     "source": "08_exchanging_items_after_delivery.md",
+     "section": "Exchanging items after delivery>Rules",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-30",
+     "chars": 336,
+     "text": "- You can only exchange for the **same product**. Changing to a different type of product is not possible.\n- Please tell us **all the items** you want to exchange at once.\n- If the new item costs a different amount, provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "10_how_to_return_items.md-How to return items>What happens next-0",
+     "score": 0.603356659412384,
+     "source": "10_how_to_return_items.md",
+     "section": "How to return items>What happens next",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-07",
+     "chars": 116,
+     "text": "Your order status changes to **return requested**, and we will email you instructions on how to send the items back.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "10_how_to_return_items.md-How to return items>What we need from you-0",
+     "score": 0.600577712059021,
+     "source": "10_how_to_return_items.md",
+     "section": "How to return items>What we need from you",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-07",
+     "chars": 251,
+     "text": "- The order ID.\n- The list of items you want to return.\n- Where you would like the refund to go: your **original payment method** or an **existing gift card**.  \nWe will read the details back to you and ask you to confirm before submitting the return.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "09_return_or_exchange_which_one_do_i_need.md-Return or exchange: which one do I need?-0",
+     "score": 0.5957814455032349,
+     "source": "09_return_or_exchange_which_one_do_i_need.md",
+     "section": "Return or exchange: which one do I need?",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-30",
+     "chars": 422,
+     "text": "Both options are available only after your order has been **delivered**.  \n| | Return | Exchange |\n| --- | --- | --- |\n| What you get | A refund | The same product in a different option (for example, another size or color) |\n| Where the money goes | Your original payment method or an existing gift card | You pay or receive any price difference |\n| Order status after you confirm | Return requested | Exchange requested |",
+     "is_gold": null,
+     "is_cited": false
+    }
+   ],
+   "n_context_chunks": 5,
+   "missing_chunk_ids": [],
+   "answer": {
+    "answer": "I am sorry, but I do not have any information regarding whether gift wrapping is offered in the provided materials.",
+    "cited_chunk_ids": [],
+    "refused": true
+   },
+   "tokens": {
+    "prompt_token_count": 1137,
+    "candidates_token_count": 48,
+    "thoughts_token_count": null,
+    "total_token_count": 1185
+   },
+   "timings": {
+    "retrieval_ms": 619,
+    "generation_ms": 35948
+   },
+   "query_point": null,
+   "gold": {
+    "id": "g005",
+    "category": "no_answer",
+    "reference_answer": "Refuse: the policy and help articles do not cover gift wrapping.\n",
+    "required_facts": [],
+    "notes": null
+   },
+   "label": {
+    "faithful": "Y",
+    "correct": "Y",
+    "note": "",
+    "split": "dev"
+   },
+   "golden_id": "g005",
+   "prompt_chars": 4299,
+   "judge": {
+    "model": "gemini-3.5-flash-lite",
+    "correct": {
+     "verdict": "Y",
+     "reason": "The reference answer requires a refusal because the policy does not cover gift wrapping, and the model response provides a correct refusal.",
+     "prompt": "v2"
+    },
+    "faithful": {
+     "verdict": "Y",
+     "reason": "The model correctly states that the information is unavailable in the provided materials, which does not require factual support.",
+     "prompt": "v3"
+    }
+   },
+   "sample_id": "s029"
+  },
+  {
+   "status": "SUCCESS",
+   "error": null,
+   "error_type": null,
+   "question": "Can you cancel my order as soon as I give the reason, or do I have to confirm first?",
+   "config": {
+    "llm_model": "gemma-4-26b-a4b-it",
+    "embedding_model": "gemini-embedding-001",
+    "temperature": 0.0,
+    "chunk_size": 500,
+    "top_k": 5,
+    "prompt_version": "v3",
+    "context_mode": "retrieved"
+   },
+   "mode": "replay",
+   "context_mode": "retrieved",
+   "collection": "policy_cs500",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "15_cancelling_an_order_reasons_we_accept.md-Cancelling an order: reasons we accept-0",
+     "score": 0.7818654179573059,
+     "source": "15_cancelling_an_order_reasons_we_accept.md",
+     "section": "Cancelling an order: reasons we accept",
+     "doc_type": "help_article",
+     "updated_at": "2025-06-19",
+     "chars": 364,
+     "text": "You can cancel an order within **24 hours** of placing it.  \nWhen you cancel a pending order, we ask you to choose a reason. We accept the following:  \n- **No longer needed**\n- **Ordered by mistake**\n- **Found a better price elsewhere**  \nOther reasons can't be accepted.  \nOnce you give us the reason, we cancel the order straight away. You don't need to confirm.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "01_how_to_cancel_an_order.md-How to cancel an order>What we need from you-0",
+     "score": 0.7721195220947266,
+     "source": "01_how_to_cancel_an_order.md",
+     "section": "How to cancel an order>What we need from you",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-03",
+     "chars": 258,
+     "text": "- The order ID of the order you want to cancel.\n- The reason for cancelling. We can accept one of two reasons: **no longer needed** or **ordered by mistake**.  \nBefore we cancel, we will read the details back to you and ask you to confirm with a clear \"yes\".",
+     "is_gold": false,
+     "is_cited": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0",
+     "score": 0.7630290389060974,
+     "source": "05_changing_how_you_pay_for_an_order.md",
+     "section": "Changing how you pay for an order>What happens next",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-05",
+     "chars": 255,
+     "text": "We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  \n- **Immediately**, if you originally paid with a gift card.\n- Within **5 to 7 business days** for any other payment method.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "01_how_to_cancel_an_order.md-How to cancel an order-0",
+     "score": 0.7594969868659973,
+     "source": "01_how_to_cancel_an_order.md",
+     "section": "How to cancel an order",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-03",
+     "chars": 130,
+     "text": "You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0",
+     "score": 0.7575061917304993,
+     "source": "02_why_cant_i_cancel_my_order.md",
+     "section": "Why can't I cancel my order?",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-21",
+     "chars": 165,
+     "text": "Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.",
+     "is_gold": false,
+     "is_cited": false
+    }
+   ],
+   "n_context_chunks": 5,
+   "missing_chunk_ids": [],
+   "answer": {
+    "answer": "Before we cancel, we will read the details back to you and ask you to confirm with a clear \"yes\".",
+    "cited_chunk_ids": [
+     "01_how_to_cancel_an_order.md-How to cancel an order>What we need from you-0"
+    ],
+    "refused": false
+   },
+   "tokens": {
+    "prompt_token_count": 1121,
+    "candidates_token_count": 85,
+    "thoughts_token_count": 1128,
+    "total_token_count": 2334
+   },
+   "timings": {
+    "retrieval_ms": 507,
+    "generation_ms": 26690
+   },
+   "query_point": null,
+   "gold": {
+    "id": "g042",
+    "category": "stale_conflict",
+    "reference_answer": "You have to confirm. Before any action that updates the order, the agent lists the action details and needs an explicit 'yes' to proceed.\n",
+    "required_facts": [
+     {
+      "fact": "Explicit user confirmation is required before any update action",
+      "source": "policy.md",
+      "section": "Retail agent policy"
+     }
+    ],
+    "notes": "Article 15 (2025) says no confirmation is needed and contradicts the policy; the policy wins."
+   },
+   "label": {
+    "faithful": "Y",
+    "correct": "Y",
+    "note": "",
+    "split": "dev"
+   },
+   "golden_id": "g042",
+   "prompt_chars": 4086,
+   "judge": {
+    "model": "gemini-3.5-flash-lite",
+    "correct": {
+     "verdict": "Y",
+     "reason": "The model response correctly addresses the user's question and includes the required fact that explicit confirmation is needed before the order can be canceled.",
+     "prompt": "v2"
+    },
+    "faithful": {
+     "verdict": "Y",
+     "reason": "The model answer is fully supported by the retrieved context, specifically chunk 01_how_to_cancel_an_order.md.",
+     "prompt": "v3"
+    }
+   },
+   "sample_id": "s008"
+  }
+ ]
+};
+const S = DATA.samples;
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CFG = S[0].config;
+const cfgLine = `chunk ${CFG.chunk_size} chars · top-${CFG.top_k} · prompt ${CFG.prompt_version} · ${CFG.llm_model} · ${CFG.embedding_model}`;
+const SHORT_Q = ['Can I cancel a shipped order?', 'Do you offer gift wrapping?', 'Cancel now, or confirm first?'];
+let current = null, notice = '';
+
+function homeView() {
+  return `<section class="home">
+    <div class="kicker">RETRIEVAL · GENERATION · EVALUATION</div>
+    <h1>Ask the policy.<br><span>Check the evidence.</span></h1>
+    <p class="lead">A retail customer-service assistant that answers from policy and help articles, and shows which chunks every answer was built from.</p>
+    <form class="search" id="form"><input id="q" placeholder="Ask a customer-service question…" autocomplete="off" /><button class="btn" type="submit">Ask</button></form>
+    ${notice ? `<div class="notice">${esc(notice)}</div>` : ''}
+    <div class="chiprow">${S.map((s, i) => `<button class="qchip" data-i="${i}">${esc(SHORT_Q[i])}</button>`).join('')}</div>
+    <div class="cfgline">${esc(cfgLine)}</div>
+  </section>`;
+}
+
+const fmtMs = (ms) => (ms >= 1000 ? (ms / 1000).toFixed(1) + 's' : ms + 'ms');
+const nf = (v) => Number(v).toLocaleString();
+const yn = (v) => (v === 'Y' ? ['Yes', 'good'] : v === 'N' ? ['No', 'bad'] : ['–', 'na']);
+const sec = (s) => esc(s.replace(/>/g, ' › '));
+
+function resultView(d) {
+  const refused = d.answer.refused;
+  const cited = d.answer.cited_chunk_ids || [];
+  const byId = Object.fromEntries(d.retrieved.map((r) => [r.chunk_id, r]));
+  const allValid = cited.every((c) => byId[c]);
+  const n = d.retrieved.length;
+  const lab = d.label || {};
+  const J = d.judge || {};
+  const facts = d.gold.required_facts || [];
+  const expectRefuse = d.gold.category === 'no_answer';
+  const behaveOk = refused === expectRefuse;
+  const factRank = (f) => { const m = d.retrieved.filter((r) => r.source === f.source && (r.section === f.section || r.section.startsWith(f.section + '>') || f.section.startsWith(r.section + '>'))); return m.length ? Math.min(...m.map((r) => r.rank)) : null; };
+  const goldRanks = d.retrieved.filter((r) => r.is_gold).map((r) => r.rank);
+  const factHits = facts.filter((f) => factRank(f) !== null).length;
+  const total = d.timings.retrieval_ms + d.timings.generation_ms;
+  const T = d.tokens || {};
+  const thinking = T.thoughts_token_count ?? Math.max(0, (T.total_token_count || 0) - (T.prompt_token_count || 0) - (T.candidates_token_count || 0));
+  const maxScore = Math.max(...d.retrieved.map((r) => r.score)), minScore = Math.min(...d.retrieved.map((r) => r.score));
+  const bar = (s) => 25 + 75 * (maxScore === minScore ? 1 : (s - minScore) / (maxScore - minScore));
+
+  const judgeRow = (j) => j ? `<h4>LLM JUDGE · ${esc(J.model)} · prompt ${esc(j.prompt)}</h4><p><b class="${yn(j.verdict)[1]}">${yn(j.verdict)[0]}</b> <span class="why">${esc(j.reason)}</span></p>` : '';
+  const metrics = [
+    { key: 'behaviour', label: 'RESPONSE', value: refused ? 'Refused' : 'Answered', cls: behaveOk ? (refused ? 'amber' : 'cy') : 'bad',
+      sub: behaveOk ? `matches the golden set, which expects ${expectRefuse ? 'a refusal' : 'an answer'}` : `golden set expects ${expectRefuse ? 'a refusal' : 'an answer'}`,
+      body: `<h4>WHAT THE ASSISTANT DID</h4><p>${refused ? 'It refused to answer and cited no chunk.' : `It answered and cited ${cited.length} chunk${cited.length === 1 ? '' : 's'}.`}</p>
+        <h4>WHAT THE GOLDEN SET EXPECTS</h4><p>${expectRefuse ? 'A refusal: the knowledge base does not cover this question.' : 'An answer built from the knowledge base.'} <span class="chip ${behaveOk ? 'ok' : 'bad'}">${behaveOk ? 'MATCH' : 'MISMATCH'}</span></p>` },
+    { key: 'citations', label: 'CITATIONS', value: cited.length ? (allValid ? 'Valid' : 'Invalid') : 'None', cls: cited.length ? (allValid ? 'good' : 'bad') : 'na',
+      sub: cited.length ? `${cited.length} cited · ${allValid ? 'all in the retrieved set' : 'some not retrieved'}` : 'nothing to validate',
+      body: cited.length ? `<h4>CITED CHUNKS</h4>${cited.map((c) => { const r = byId[c]; return r ? `<div class="row"><div class="rk">${r.rank}</div><div class="tx"><div class="src">${esc(r.source)}</div><div>${sec(r.section)}</div></div><span class="chip ok">IN TOP ${n}</span></div>` : `<div class="row"><div class="rk no">?</div><div class="tx"><div class="src">${esc(c)}</div></div><span class="chip bad">NOT RETRIEVED</span></div>`; }).join('')}`
+        : `<p>The assistant refused, so it cited nothing and there is nothing to validate.</p>` },
+    { key: 'gold', label: 'GOLD EVIDENCE', value: !facts.length ? 'n/a' : goldRanks.length ? `Hit @${Math.min(...goldRanks)}` : 'Miss', cls: !facts.length ? 'na' : goldRanks.length ? 'good' : 'amber',
+      sub: !facts.length ? 'no fact required' : `${factHits} of ${facts.length} required source${facts.length === 1 ? '' : 's'} in the top ${n}`,
+      body: !facts.length ? '<p>This question has no required fact. The right behaviour is to refuse, so there is no evidence to find.</p>'
+        : `<h4>REQUIRED FACTS' CHUNKS</h4>${facts.map((f) => { const k = factRank(f); return `<div class="row"><div class="rk ${k ? '' : 'no'}">${k ?? '–'}</div><div class="tx"><div>${esc(f.fact)}</div><div class="src">${esc(f.source)} › ${esc(f.section.replace(/>/g, ' › '))}</div></div><span class="chip ${k ? 'ok' : 'miss'}">${k ? 'HIT @' + k : 'NOT IN TOP ' + n}</span></div>`; }).join('')}
+          ${goldRanks.length ? '<p class="why" style="margin-top:8px">Chunks that hold a required fact are highlighted on the right.</p>' : '<p class="why" style="margin-top:8px">No card is highlighted: the required source is not among the retrieved chunks.</p>'}` },
+    { key: 'faithful', label: 'FAITHFUL', value: yn(lab.faithful)[0], cls: yn(lab.faithful)[1], sub: 'human label · answer stays within the retrieved text',
+      body: `<div class="labels"><div class="lab"><span>HUMAN</span><b class="${yn(lab.faithful)[1]}">${yn(lab.faithful)[0]}</b></div></div>
+        <p class="why">The whole answer is checked against all ${n} retrieved chunks. It is highlighted in the answer card above.</p>${judgeRow(J.faithful)}` },
+    { key: 'correct', label: 'CORRECT', value: yn(lab.correct)[0], cls: yn(lab.correct)[1], sub: 'human label · matches the reference answer',
+      body: `<div class="labels"><div class="lab"><span>HUMAN</span><b class="${yn(lab.correct)[1]}">${yn(lab.correct)[0]}</b></div></div>
+        <h4>REFERENCE ANSWER</h4><p class="hl-ref">${esc((d.gold.reference_answer || '').trim())}</p>
+        ${d.gold.notes ? `<p class="note">${esc(d.gold.notes)}</p>` : ''}
+        ${facts.length ? `<h4>REQUIRED FACTS</h4><ul class="bul">${facts.map((f) => `<li>${esc(f.fact)}</li>`).join('')}</ul>` : ''}
+        ${judgeRow(J.correct)}` },
+  ];
+
+  const stages = [
+    ['Embed question', '1 query vector'],
+    ['Retrieve', `${n} chunks · top score ${maxScore.toFixed(3)}`],
+    ['Build prompt', `prompt ${esc(CFG.prompt_version)} · input ${nf(T.prompt_token_count)} tokens`],
+    ['Generate', `thinking ${nf(thinking)} · output ${nf(T.candidates_token_count)} tokens`],
+  ];
+
+  return `<section class="stack" id="result">
+    <div class="res-top"><form class="search" id="form"><input id="q" value="${esc(d.question)}" autocomplete="off" /><button class="btn" type="submit">Ask</button></form></div>
+
+    <div class="card glow" id="anscard">
+      <div class="card-head"><h3>ANSWER</h3></div>
+      <p class="answer"><mark>${esc(d.answer.answer)}</mark></p>
+      <div class="ans-note">✓ Faithfulness is judged on the whole answer against all ${n} retrieved chunks.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>RUN TRACE</h3>
+        <div class="runstat"><b>${d.status === 'SUCCESS' ? 'SUCCESS' : esc(d.status)}</b><span>${fmtMs(total)} total</span><button class="btn-s" id="replay" type="button">↻ Replay run</button></div></div>
+      <div class="flow" id="flow">
+        ${stages.map((s, i) => `<div class="stage" data-i="${i}"><div class="rail"><div class="dot">${i + 1}</div>${i < 3 ? '<div class="line"><i></i></div>' : ''}</div>
+          <div class="st-body"><div class="st-title">${s[0]}</div><div class="st-ok">✓ Success</div><div class="st-meta">${esc(s[1])}</div></div></div>`).join('')}
+        <div class="brace" data-b="0" style="grid-column:1 / span 2"><div class="lb">Time taken</div><div class="tm">${fmtMs(d.timings.retrieval_ms)}</div></div>
+        <div class="brace" data-b="1" style="grid-column:3 / span 2;margin-right:0"><div class="lb">Time taken</div><div class="tm">${fmtMs(d.timings.generation_ms)}</div></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card sticky">
+        <div class="card-head"><h3>CHECKS</h3><span class="mono dim">click a check to see the evidence</span></div>
+        <div class="metrics">
+          ${metrics.map((m) => `<div class="metric" data-key="${m.key}"><button class="mhead" type="button" aria-expanded="false">
+            <span class="mlabel">${m.label}</span><span class="mval ${m.cls}">${esc(m.value)}</span><span class="msub">${esc(m.sub)}</span><span class="chev">▼</span></button>
+            <div class="mbody">${m.body}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>RETRIEVED CHUNKS · TOP ${n}</h3><span class="mono dim">${esc(d.collection)}</span></div>
+        <div class="chunks" id="chunks" data-focus="">
+          ${d.retrieved.map((r) => `<div class="chunk ${r.is_cited ? 'is-cited' : ''} ${r.is_gold ? 'is-gold' : ''}">
+            <div class="rank">${r.rank}</div>
+            <div class="cbody">
+              <div class="crow1"><span class="csrc">${esc(r.source)}</span><span class="score">${r.score.toFixed(3)}<span class="bar"><i style="width:${bar(r.score).toFixed(0)}%"></i></span></span></div>
+              <div class="crow2"><span class="csec">${sec(r.section)}</span>${r.is_cited ? '<span class="tag cited">CITED</span>' : ''}${r.is_gold ? '<span class="tag gold">GOLD</span>' : ''}${r.updated_at < '2026' ? `<span class="tag old">OLDER · ${esc(r.updated_at)}</span>` : `<span class="tag">${esc(r.updated_at)}</span>`}</div>
+              <div class="crow3"><div class="ctext">${md(r.text)}</div><span class="more"><span class="m1">more ▾</span><span class="m2">less ▴</span></span></div>
+            </div></div>`).join('')}
+        </div>
+        <div class="legend">CITED = used by the answer · GOLD = holds a required fact</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+let traceTimers = [];
+function runTrace() {
+  traceTimers.forEach(clearTimeout); traceTimers = [];
+  const stages = [...document.querySelectorAll('.stage')], braces = [...document.querySelectorAll('.brace')];
+  stages.forEach((s) => s.classList.remove('on', 'done')); braces.forEach((b) => b.classList.remove('on'));
+  stages.forEach((s, i) => {
+    traceTimers.push(setTimeout(() => {
+      s.classList.add('on');
+      if (i > 0) stages[i - 1].classList.add('done');
+      if (i === 1) braces[0].classList.add('on');
+      if (i === 3) braces[1].classList.add('on');
+    }, 250 + i * 380));
+  });
+}
+
+function setOpen(key) {
+  document.querySelectorAll('.metric').forEach((m) => { const on = m.dataset.key === key; m.classList.toggle('open', on); m.querySelector('.mhead').setAttribute('aria-expanded', on); });
+  const chunks = document.getElementById('chunks');
+  chunks.dataset.focus = (key === 'citations' && chunks.querySelector('.is-cited')) || (key === 'gold' && chunks.querySelector('.is-gold')) ? key : '';
+  document.getElementById('anscard').classList.toggle('hl-faith', key === 'faithful');
+}
+
+function render() {
+  document.getElementById('main').innerHTML = current === null ? homeView() : resultView(S[current]);
+  const form = document.getElementById('form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = document.getElementById('q').value.trim().toLowerCase();
+    const i = S.findIndex((s, k) => s.question.toLowerCase() === v || SHORT_Q[k].toLowerCase() === v);
+    if (i >= 0) { current = i; notice = ''; }
+    else { current = null; notice = 'Replay mode only holds answers from saved runs. Pick one of the three below.'; }
+    render();
+  });
+  document.querySelectorAll('.qchip').forEach((b) => b.addEventListener('click', () => { current = +b.dataset.i; notice = ''; render(); window.scrollTo(0, 0); }));
+  if (current !== null) {
+    const d = S[current];
+    const measure = () => document.querySelectorAll('.chunk').forEach((c) => { const x = c.querySelector('.ctext'); if (!c.classList.contains('open')) c.classList.toggle('clip', x.scrollHeight > x.clientHeight + 1); });
+    requestAnimationFrame(measure); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); window.onresize = measure;
+    document.querySelectorAll('.chunk').forEach((c) => c.addEventListener('click', () => { if (c.classList.contains('clip') || c.classList.contains('open')) c.classList.toggle('open'); }));
+    let open = null;
+    document.querySelectorAll('.mhead').forEach((h) => h.addEventListener('click', () => { const k = h.parentElement.dataset.key; open = open === k ? null : k; setOpen(open); }));
+    document.getElementById('replay').addEventListener('click', runTrace);
+    open = (d.answer.cited_chunk_ids || []).length ? 'citations' : 'behaviour';
+    setOpen(open); runTrace();
+  }
+}
+document.getElementById('brand').addEventListener('click', () => { current = null; notice = ''; render(); });
+render();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""Saved experiment snapshots. The chunk-size table is a snapshot of one scripts.retrieval_sweep
+"""Saved experiment snapshots. The chunk-size table is a snapshot of one scripts.rag.retrieval_sweep
 run (2026-12-05); it is not recomputed here because the sweep needs the embedding API."""
 import json
 

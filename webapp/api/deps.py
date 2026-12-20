@@ -12,9 +12,10 @@ from src.storage import vector_store
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 RUNS_LOG = DATA / "runs" / "runs.jsonl"
+LABELS_LOG = DATA / "eval" / "labels" / "labels.jsonl"  # human labels, the only copy (src/evaluation/label_store.py)
+LIVE_LOG = DATA / "runs" / "live.jsonl"  # live questions: separate inbox, never read by the metric scripts
 CONFIGS = ROOT / "configs"
 PROMPTS = ROOT / "src" / "prompts"
-LABELS_CSV = DATA / "eval" / "labels" / "label_sheet_labeled.csv"
 SNAPSHOTS = ROOT / "webapp" / "snapshots"
 
 load_dotenv(ROOT / ".env")

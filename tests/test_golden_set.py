@@ -6,7 +6,8 @@ from src.ingestion.loader import load_policy, load_articles
 def test_golden_set_loader():
     golden_items = golden_set_loader()
 
-    assert len(golden_items) == 50, "Expected 50 golden items in the golden set"
+    original = [item for item in golden_items if not item.added_at]  # items promoted from live questions carry added_at
+    assert len(original) == 50, "Expected the 50 original golden items"
     assert all(isinstance(item, GoldenItem) for item in golden_items), "All items should be instances of GoldenItem"
 
     assert len(set([item.id for item in golden_items])) == len(golden_items), "All items should have unique IDs"

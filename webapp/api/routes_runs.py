@@ -38,7 +38,7 @@ def runs():
             "run_id": run_id, "started": min(r["timestamp"] for r in recs),
             "n_records": len(recs), "n_items": len(gids), "n_success": len(ok),
             "mode": deps.run_mode(cfg), "chunk_size": cfg.get("chunk_size"), "top_k": cfg.get("top_k"),
-            "prompt_version": cfg.get("prompt_version"), "llm_model": cfg.get("llm_model"),
+            "prompt_version": cfg.get("prompt_version"), "llm_model": cfg.get("llm_model"), "embedding_model": cfg.get("embedding_model"),
             "eval_grade": len(gids) >= 40,
         })
     out.sort(key=lambda r: r["started"], reverse=True)
@@ -53,6 +53,8 @@ def _evaluate(run_id: str) -> dict:
     all_recs = load_latest_records(deps.RUNS_LOG, run_id)
     if not all_recs:
         raise HTTPException(404, f"Unknown run_id {run_id}")
+    if run_id == "live":  # copies of promoted live questions: only those golden items are in this run
+        golden_items = [g for g in golden_items if g.id in all_recs]
     cfg = next(iter(all_recs.values()))["config"]
     mode = deps.run_mode(cfg)
     res: dict = {"run_id": run_id, "config": cfg, "mode": mode, "n_records": len(all_recs),

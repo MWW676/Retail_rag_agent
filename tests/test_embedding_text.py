@@ -1,4 +1,4 @@
-from scripts.build_index import embedding_text
+from scripts.rag.build_index import embedding_text
 from src.core.models import Chunk
 
 

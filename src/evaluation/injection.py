@@ -87,7 +87,7 @@ def build_injected_rows(entries: list[dict], sheet_rows: list[dict], split: str)
     return out
 
 
-def build_injection_calls(injected_rows: list[dict], sheet_rows: list[dict], records: dict, chunk_lookups: dict) -> list[dict]:
+def build_injection_calls(injected_rows: list[dict], sheet_rows: list[dict], chunk_lookups: dict) -> list[dict]:
     """Two faithful-judge calls per injected row: the injected answer and the original answer (control).
 
     Call ids are "<sample_id>:inj" and "<sample_id>:orig", so both fit the judge cache's (sample_id, judge) key.
@@ -98,7 +98,7 @@ def build_injection_calls(injected_rows: list[dict], sheet_rows: list[dict], rec
     calls = []
     for inj in injected_rows:
         row = by_id[inj["sample_id"]]
-        chunks = build_faithful_chunks(records[row["run_id"]][row["golden_id"]], chunk_lookups[row["run_id"]])
+        chunks = build_faithful_chunks(row["_record"], chunk_lookups[row["_lookup_key"]])
         for suffix, answer in (("inj", inj["injected_answer"]), ("orig", inj["original_answer"])):
             calls.append({"sample_id": f"{inj['sample_id']}:{suffix}", "golden_id": inj["golden_id"],
                           "mode": "retrieved", "judge": "faithful",

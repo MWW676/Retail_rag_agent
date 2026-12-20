@@ -1,14 +1,9 @@
-"""Read the human label sheet (read-only). Labels are the user's; nothing here edits them."""
-import csv
-
-from webapp.api.deps import LABELS_CSV
+"""Read the human labels (read-only), rebuilt from the label store, the run logs and the golden set."""
+from src.evaluation.label_store import load_label_rows
 
 
 def read_labels() -> list[dict]:
-    if not LABELS_CSV.exists():
-        return []
-    with open(LABELS_CSV, "r", encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+    return load_label_rows()
 
 
 def labels_for_run(run_id: str) -> dict[str, dict]:

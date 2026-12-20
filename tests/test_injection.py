@@ -69,8 +69,8 @@ def test_build_injection_calls_makes_inj_and_orig_calls(monkeypatch):
     import src.evaluation.judge_scoring as js
     from src.evaluation.injection import build_injection_calls
     monkeypatch.setattr(js, "build_faithful_chunks", lambda rec, lk: [{"chunk_id": "c1"}])
-    sheet = [{**ROW, "run_id": "r1", "question": "q?"}]
+    sheet = [{**ROW, "run_id": "r1", "question": "q?", "_record": {}, "_lookup_key": "r1"}]
     inj = [{"sample_id": "s1", "golden_id": "g1", "injected_answer": "NEW", "original_answer": "OLD"}]
-    calls = build_injection_calls(inj, sheet, {"r1": {"g1": {}}}, {"r1": {}})
+    calls = build_injection_calls(inj, sheet, {"r1": {}})
     assert [(c["sample_id"], c["args"]["model_ans"]) for c in calls] == [("s1:inj", "NEW"), ("s1:orig", "OLD")]
     assert all(c["judge"] == "faithful" and c["args"]["query"] == "q?" for c in calls)

@@ -21,10 +21,11 @@ def ok(verdict):
     return {"status": "SUCCESS", "result": {"reason": "r", "verdict": verdict}, "metadata": {"token_used": {"prompt_token_count": 7}}}
 
 
-def row(sample_id="s001", mode="retrieved", faithful="Y", run_id="run1", golden_id="g001"):
-    return {"sample_id": sample_id, "mode": mode, "faithful": faithful, "run_id": run_id,
+def row(sample_id="s001", mode="retrieved", faithful="Y", correct="Y", run_id="run1", golden_id="g001", record=None):
+    return {"sample_id": sample_id, "mode": mode, "faithful": faithful, "correct": correct, "run_id": run_id,
             "golden_id": golden_id, "question": "q?", "reference_answer": "ref",
-            "required_facts": "- fact one\n- fact two", "model_answer": "answer"}
+            "required_facts": "- fact one\n- fact two", "model_answer": "answer", "_lookup_key": run_id,
+            "_record": record or {"answer": "answer", "retrieved": [["a", 0.9]]}}
 
 
 def test_parse_facts_bullets_and_continuation():
@@ -38,6 +39,7 @@ def test_parse_facts_no_answer_placeholder():
 def test_planned_judges():
     assert planned_judges(row(mode="retrieved", faithful="Y")) == ["correct", "faithful"]
     assert planned_judges(row(mode="full_kb", faithful="N/A")) == ["correct"]
+    assert planned_judges(row(correct="")) == ["faithful"]  # a live question with no reference has no correct label
 
 
 def test_build_faithful_chunks_keeps_retrieval_order_and_fails_on_missing():
@@ -50,16 +52,12 @@ def test_build_faithful_chunks_keeps_retrieval_order_and_fails_on_missing():
         build_faithful_chunks({"retrieved": [["zzz", 0.1]]}, lookup)
 
 
-def test_build_calls_and_answer_mismatch_guard():
+def test_build_calls():
     lookup = {"a": SimpleNamespace(chunk_id="a", doc_type="policy", updated_at=None, text="A")}
-    records = {"run1": {"g001": {"answer": "answer", "retrieved": [["a", 0.9]]}}}
-    calls = build_calls([row()], records, {"run1": lookup})
+    calls = build_calls([row()], {"run1": lookup})
     assert [(c["judge"], c["sample_id"]) for c in calls] == [("correct", "s001"), ("faithful", "s001")]
     assert calls[0]["args"]["facts"] == ["fact one", "fact two"]
     assert "ref_ans" not in calls[1]["args"]  # faithful never sees the reference answer
-    records["run1"]["g001"]["answer"] = "a different answer"
-    with pytest.raises(ValueError):
-        build_calls([row()], records, {"run1": lookup})
 
 
 def make_calls():

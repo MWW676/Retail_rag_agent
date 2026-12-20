@@ -1,4 +1,4 @@
-from scripts.retrieval_sweep import avg_context_chars, variant_label
+from scripts.rag.retrieval_sweep import avg_context_chars, variant_label
 from src.core.models import Chunk, GoldenItem, RequiredFact, SourceRef
 from src.evaluation.retrieval_scoring import evaluate_retrieval
 from src.evaluation.retrieval_sweep import retrieve_ranked

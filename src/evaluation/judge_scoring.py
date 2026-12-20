@@ -39,9 +39,12 @@ def parse_facts(cell: str) -> list[str]:
 
 
 def planned_judges(row: dict) -> list[str]:
-    """Which judges apply to a label-sheet row: correct always; faithful only where the human
-    labelled it (retrieved mode; full_kb rows are N/A)."""
-    judges = ["correct"]
+    """Which judges apply to a labelled row: each judge only where the human gave that label
+    (correct needs a reference answer, so live questions outside the golden set may have none;
+    faithful is N/A for full_kb rows)."""
+    judges = []
+    if row["correct"] in ("Y", "N"):
+        judges.append("correct")
     if row["mode"] == "retrieved" and row["faithful"] in ("Y", "N"):
         judges.append("faithful")
     return judges
@@ -59,26 +62,22 @@ def build_faithful_chunks(record: dict, chunk_lookup: dict) -> list[dict]:
     return chunks
 
 
-def build_calls(rows: list[dict], records: dict[str, dict[str, dict]], chunk_lookups: dict) -> list[dict]:
+def build_calls(rows: list[dict], chunk_lookups: dict) -> list[dict]:
     """One call spec per (row, judge).
 
-    rows: label-sheet rows (already filtered to the split).
-    records: run_id -> {golden_id -> run record}.
-    chunk_lookups: run_id -> {chunk_id -> Chunk} for retrieved-mode runs.
-    Raises if a sheet's model_answer differs from the logged answer, because the judge must see
-    exactly the text the human labelled."""
+    rows: label_store.load_label_rows output (already filtered to the split). Each row carries its run
+        record, so the judge sees exactly the answer the human labelled.
+    chunk_lookups: label_store.chunk_lookups_for output, {lookup key -> {chunk_id -> Chunk}}."""
     calls = []
     for row in rows:
-        record = records[row["run_id"]][row["golden_id"]]
-        if _norm(record["answer"]) != _norm(row["model_answer"]):
-            raise ValueError(f"{row['sample_id']}: sheet answer differs from run log answer")
+        record = row["_record"]
         for judge in planned_judges(row):
             if judge == "correct":
                 args = {"query": row["question"], "facts": parse_facts(row["required_facts"]),
                         "ref_ans": row["reference_answer"], "model_ans": row["model_answer"]}
             else:
                 args = {"query": row["question"],
-                        "chunks": build_faithful_chunks(record, chunk_lookups[row["run_id"]]),
+                        "chunks": build_faithful_chunks(record, chunk_lookups[row["_lookup_key"]]),
                         "model_ans": row["model_answer"]}
             calls.append({"sample_id": row["sample_id"], "golden_id": row["golden_id"],
                           "mode": row["mode"], "judge": judge, "args": args})

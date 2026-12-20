@@ -1,11 +1,11 @@
-"""Offline check of scripts/ragas_compare.py: the tracing wrapper, retry and scoring path with a fake model (no network)."""
+"""Offline check of scripts/ragas/ragas_compare.py: the tracing wrapper, retry and scoring path with a fake model (no network)."""
 import pytest
 
 pytest.importorskip("ragas")
 
 from ragas.embeddings.base import BaseRagasEmbedding  # noqa: E402
 
-from scripts import ragas_compare as rc  # noqa: E402
+from scripts.ragas import ragas_compare as rc  # noqa: E402
 
 
 class FakeInner:

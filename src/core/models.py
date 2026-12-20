@@ -41,3 +41,4 @@ class GoldenItem(BaseModel):
     required_facts: list[RequiredFact]
     origin: str
     notes: str | None = None
+    added_at: str | None = None  # set when the item was added after runs already existed (promoted live question)

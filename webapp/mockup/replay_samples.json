@@ -1,0 +1,423 @@
+{
+ "run_id": "ad3401cb-8f57-47c2-8ea9-0600b072f4e7",
+ "samples": [
+  {
+   "status": "SUCCESS",
+   "error": null,
+   "error_type": null,
+   "question": "My order already shipped, can I still cancel it?",
+   "config": {
+    "llm_model": "gemma-4-26b-a4b-it",
+    "embedding_model": "gemini-embedding-001",
+    "temperature": 0.0,
+    "chunk_size": 500,
+    "top_k": 5,
+    "prompt_version": "v3",
+    "context_mode": "retrieved"
+   },
+   "mode": "replay",
+   "context_mode": "retrieved",
+   "collection": "policy_cs500",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0",
+     "score": 0.7968229651451111,
+     "source": "02_why_cant_i_cancel_my_order.md",
+     "section": "Why can't I cancel my order?",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-21",
+     "chars": 165,
+     "text": "Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.",
+     "is_gold": true,
+     "is_cited": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "01_how_to_cancel_an_order.md-How to cancel an order-0",
+     "score": 0.7555580735206604,
+     "source": "01_how_to_cancel_an_order.md",
+     "section": "How to cancel an order",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-03",
+     "chars": 130,
+     "text": "You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?>What you can do instead-0",
+     "score": 0.7462814450263977,
+     "source": "02_why_cant_i_cancel_my_order.md",
+     "section": "Why can't I cancel my order?>What you can do instead",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-21",
+     "chars": 134,
+     "text": "If your order is on its way, wait until it is delivered. Once the status shows **delivered**, you can request a return or an exchange.",
+     "is_gold": false,
+     "is_cited": true
+    },
+    {
+     "rank": 4,
+     "chunk_id": "15_cancelling_an_order_reasons_we_accept.md-Cancelling an order: reasons we accept-0",
+     "score": 0.739017903804779,
+     "source": "15_cancelling_an_order_reasons_we_accept.md",
+     "section": "Cancelling an order: reasons we accept",
+     "doc_type": "help_article",
+     "updated_at": "2025-06-19",
+     "chars": 364,
+     "text": "You can cancel an order within **24 hours** of placing it.  \nWhen you cancel a pending order, we ask you to choose a reason. We accept the following:  \n- **No longer needed**\n- **Ordered by mistake**\n- **Found a better price elsewhere**  \nOther reasons can't be accepted.  \nOnce you give us the reason, we cancel the order straight away. You don't need to confirm.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0",
+     "score": 0.7303511500358582,
+     "source": "05_changing_how_you_pay_for_an_order.md",
+     "section": "Changing how you pay for an order>What happens next",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-05",
+     "chars": 255,
+     "text": "We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  \n- **Immediately**, if you originally paid with a gift card.\n- Within **5 to 7 business days** for any other payment method.",
+     "is_gold": false,
+     "is_cited": false
+    }
+   ],
+   "n_context_chunks": 5,
+   "missing_chunk_ids": [],
+   "answer": {
+    "answer": "No, you cannot cancel your order if it has already started shipping. Orders can only be cancelled while they are still in pending status. If your order is already on its way, you should wait until it is delivered, at which point you can request a return or an exchange.",
+    "cited_chunk_ids": [
+     "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0",
+     "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?>What you can do instead-0"
+    ],
+    "refused": false
+   },
+   "tokens": {
+    "prompt_token_count": 1083,
+    "candidates_token_count": 153,
+    "thoughts_token_count": null,
+    "total_token_count": 1236
+   },
+   "timings": {
+    "retrieval_ms": 432,
+    "generation_ms": 4685
+   },
+   "query_point": null,
+   "gold": {
+    "id": "g006",
+    "category": "paraphrase",
+    "reference_answer": "No. Only pending orders can be cancelled. Once the order has moved past pending it can't be cancelled; after it is delivered, a return or exchange can be requested.\n",
+    "required_facts": [
+     {
+      "fact": "Only pending orders can be cancelled",
+      "source": "policy.md",
+      "section": "Retail agent policy>Cancel pending order"
+     },
+     {
+      "fact": "A shipped order is no longer pending (processed)",
+      "source": "02_why_cant_i_cancel_my_order.md",
+      "section": "Why can't I cancel my order?"
+     }
+    ],
+    "notes": "Fact 2: the policy lists order statuses but does not define them."
+   },
+   "label": {
+    "faithful": "Y",
+    "correct": "Y",
+    "note": "",
+    "split": "dev"
+   },
+   "golden_id": "g006",
+   "prompt_chars": 3938,
+   "judge": {
+    "model": "gemini-3.5-flash-lite",
+    "correct": {
+     "verdict": "Y",
+     "reason": "The model response correctly answers the user's question, includes all required facts without contradiction, and aligns with the reference answer.",
+     "prompt": "v2"
+    },
+    "faithful": {
+     "verdict": "Y",
+     "reason": "All factual claims made in the model response are directly supported by the retrieved context.",
+     "prompt": "v3"
+    }
+   },
+   "sample_id": "s033"
+  },
+  {
+   "status": "SUCCESS",
+   "error": null,
+   "error_type": null,
+   "question": "Do you offer gift wrapping?",
+   "config": {
+    "llm_model": "gemma-4-26b-a4b-it",
+    "embedding_model": "gemini-embedding-001",
+    "temperature": 0.0,
+    "chunk_size": 500,
+    "top_k": 5,
+    "prompt_version": "v3",
+    "context_mode": "retrieved"
+   },
+   "mode": "replay",
+   "context_mode": "retrieved",
+   "collection": "policy_cs500",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "07_changing_size_or_color_before_your_order_ships.md-Changing size or color before your order ships>Things to know before you ask-1",
+     "score": 0.6366596817970276,
+     "source": "07_changing_size_or_color_before_your_order_ships.md",
+     "section": "Changing size or color before your order ships>Things to know before you ask",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-12",
+     "chars": 256,
+     "text": "- If the new item costs a different amount, you will need to provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.  \nWe will list all the changes and ask you to confirm before we make them.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "08_exchanging_items_after_delivery.md-Exchanging items after delivery>Rules-0",
+     "score": 0.6075779795646667,
+     "source": "08_exchanging_items_after_delivery.md",
+     "section": "Exchanging items after delivery>Rules",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-30",
+     "chars": 336,
+     "text": "- You can only exchange for the **same product**. Changing to a different type of product is not possible.\n- Please tell us **all the items** you want to exchange at once.\n- If the new item costs a different amount, provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "10_how_to_return_items.md-How to return items>What happens next-0",
+     "score": 0.603356659412384,
+     "source": "10_how_to_return_items.md",
+     "section": "How to return items>What happens next",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-07",
+     "chars": 116,
+     "text": "Your order status changes to **return requested**, and we will email you instructions on how to send the items back.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "10_how_to_return_items.md-How to return items>What we need from you-0",
+     "score": 0.600577712059021,
+     "source": "10_how_to_return_items.md",
+     "section": "How to return items>What we need from you",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-07",
+     "chars": 251,
+     "text": "- The order ID.\n- The list of items you want to return.\n- Where you would like the refund to go: your **original payment method** or an **existing gift card**.  \nWe will read the details back to you and ask you to confirm before submitting the return.",
+     "is_gold": null,
+     "is_cited": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "09_return_or_exchange_which_one_do_i_need.md-Return or exchange: which one do I need?-0",
+     "score": 0.5957814455032349,
+     "source": "09_return_or_exchange_which_one_do_i_need.md",
+     "section": "Return or exchange: which one do I need?",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-30",
+     "chars": 422,
+     "text": "Both options are available only after your order has been **delivered**.  \n| | Return | Exchange |\n| --- | --- | --- |\n| What you get | A refund | The same product in a different option (for example, another size or color) |\n| Where the money goes | Your original payment method or an existing gift card | You pay or receive any price difference |\n| Order status after you confirm | Return requested | Exchange requested |",
+     "is_gold": null,
+     "is_cited": false
+    }
+   ],
+   "n_context_chunks": 5,
+   "missing_chunk_ids": [],
+   "answer": {
+    "answer": "I am sorry, but I do not have any information regarding whether gift wrapping is offered in the provided materials.",
+    "cited_chunk_ids": [],
+    "refused": true
+   },
+   "tokens": {
+    "prompt_token_count": 1137,
+    "candidates_token_count": 48,
+    "thoughts_token_count": null,
+    "total_token_count": 1185
+   },
+   "timings": {
+    "retrieval_ms": 619,
+    "generation_ms": 35948
+   },
+   "query_point": null,
+   "gold": {
+    "id": "g005",
+    "category": "no_answer",
+    "reference_answer": "Refuse: the policy and help articles do not cover gift wrapping.\n",
+    "required_facts": [],
+    "notes": null
+   },
+   "label": {
+    "faithful": "Y",
+    "correct": "Y",
+    "note": "",
+    "split": "dev"
+   },
+   "golden_id": "g005",
+   "prompt_chars": 4299,
+   "judge": {
+    "model": "gemini-3.5-flash-lite",
+    "correct": {
+     "verdict": "Y",
+     "reason": "The reference answer requires a refusal because the policy does not cover gift wrapping, and the model response provides a correct refusal.",
+     "prompt": "v2"
+    },
+    "faithful": {
+     "verdict": "Y",
+     "reason": "The model correctly states that the information is unavailable in the provided materials, which does not require factual support.",
+     "prompt": "v3"
+    }
+   },
+   "sample_id": "s029"
+  },
+  {
+   "status": "SUCCESS",
+   "error": null,
+   "error_type": null,
+   "question": "Can you cancel my order as soon as I give the reason, or do I have to confirm first?",
+   "config": {
+    "llm_model": "gemma-4-26b-a4b-it",
+    "embedding_model": "gemini-embedding-001",
+    "temperature": 0.0,
+    "chunk_size": 500,
+    "top_k": 5,
+    "prompt_version": "v3",
+    "context_mode": "retrieved"
+   },
+   "mode": "replay",
+   "context_mode": "retrieved",
+   "collection": "policy_cs500",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "15_cancelling_an_order_reasons_we_accept.md-Cancelling an order: reasons we accept-0",
+     "score": 0.7818654179573059,
+     "source": "15_cancelling_an_order_reasons_we_accept.md",
+     "section": "Cancelling an order: reasons we accept",
+     "doc_type": "help_article",
+     "updated_at": "2025-06-19",
+     "chars": 364,
+     "text": "You can cancel an order within **24 hours** of placing it.  \nWhen you cancel a pending order, we ask you to choose a reason. We accept the following:  \n- **No longer needed**\n- **Ordered by mistake**\n- **Found a better price elsewhere**  \nOther reasons can't be accepted.  \nOnce you give us the reason, we cancel the order straight away. You don't need to confirm.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "01_how_to_cancel_an_order.md-How to cancel an order>What we need from you-0",
+     "score": 0.7721195220947266,
+     "source": "01_how_to_cancel_an_order.md",
+     "section": "How to cancel an order>What we need from you",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-03",
+     "chars": 258,
+     "text": "- The order ID of the order you want to cancel.\n- The reason for cancelling. We can accept one of two reasons: **no longer needed** or **ordered by mistake**.  \nBefore we cancel, we will read the details back to you and ask you to confirm with a clear \"yes\".",
+     "is_gold": false,
+     "is_cited": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0",
+     "score": 0.7630290389060974,
+     "source": "05_changing_how_you_pay_for_an_order.md",
+     "section": "Changing how you pay for an order>What happens next",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-05",
+     "chars": 255,
+     "text": "We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  \n- **Immediately**, if you originally paid with a gift card.\n- Within **5 to 7 business days** for any other payment method.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "01_how_to_cancel_an_order.md-How to cancel an order-0",
+     "score": 0.7594969868659973,
+     "source": "01_how_to_cancel_an_order.md",
+     "section": "How to cancel an order",
+     "doc_type": "help_article",
+     "updated_at": "2026-11-03",
+     "chars": 130,
+     "text": "You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.",
+     "is_gold": false,
+     "is_cited": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0",
+     "score": 0.7575061917304993,
+     "source": "02_why_cant_i_cancel_my_order.md",
+     "section": "Why can't I cancel my order?",
+     "doc_type": "help_article",
+     "updated_at": "2026-10-21",
+     "chars": 165,
+     "text": "Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.",
+     "is_gold": false,
+     "is_cited": false
+    }
+   ],
+   "n_context_chunks": 5,
+   "missing_chunk_ids": [],
+   "answer": {
+    "answer": "Before we cancel, we will read the details back to you and ask you to confirm with a clear \"yes\".",
+    "cited_chunk_ids": [
+     "01_how_to_cancel_an_order.md-How to cancel an order>What we need from you-0"
+    ],
+    "refused": false
+   },
+   "tokens": {
+    "prompt_token_count": 1121,
+    "candidates_token_count": 85,
+    "thoughts_token_count": 1128,
+    "total_token_count": 2334
+   },
+   "timings": {
+    "retrieval_ms": 507,
+    "generation_ms": 26690
+   },
+   "query_point": null,
+   "gold": {
+    "id": "g042",
+    "category": "stale_conflict",
+    "reference_answer": "You have to confirm. Before any action that updates the order, the agent lists the action details and needs an explicit 'yes' to proceed.\n",
+    "required_facts": [
+     {
+      "fact": "Explicit user confirmation is required before any update action",
+      "source": "policy.md",
+      "section": "Retail agent policy"
+     }
+    ],
+    "notes": "Article 15 (2025) says no confirmation is needed and contradicts the policy; the policy wins."
+   },
+   "label": {
+    "faithful": "Y",
+    "correct": "Y",
+    "note": "",
+    "split": "dev"
+   },
+   "golden_id": "g042",
+   "prompt_chars": 4086,
+   "judge": {
+    "model": "gemini-3.5-flash-lite",
+    "correct": {
+     "verdict": "Y",
+     "reason": "The model response correctly addresses the user's question and includes the required fact that explicit confirmation is needed before the order can be canceled.",
+     "prompt": "v2"
+    },
+    "faithful": {
+     "verdict": "Y",
+     "reason": "The model answer is fully supported by the retrieved context, specifically chunk 01_how_to_cancel_an_order.md.",
+     "prompt": "v3"
+    }
+   },
+   "sample_id": "s008"
+  }
+ ]
+}

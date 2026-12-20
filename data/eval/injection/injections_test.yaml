@@ -1,10 +1,10 @@
 # Injection list for the TEST split (proposals by Claude, 2026-12-10; the author edits or deletes any entry).
-# The test split is used ONCE: do not run scripts.injection_eval on it until the faithful prompt version is final,
+# The test split is used ONCE: do not run scripts.judge.faithful.injection_eval on it until the faithful prompt version is final,
 # and do not edit this list after seeing any judge result on it.
 # One entry = one edit to one real answer labelled faithful. `find` must occur exactly once in the answer.
 # Types (RAGTruth axes): evident_conflict, evident_baseless, subtle_conflict, subtle_baseless. 5 each.
 # `note` names the kind of edit (subtle_conflict mixes count, order of steps, exclusivity, dropped condition, one word).
-# Check:  python -m scripts.injection_build --split test   (read every warning it prints)
+# Check:  python -m scripts.judge.faithful.injection_build --split test   (read every warning it prints)
 - sample_id: s019
   type: evident_conflict
   find: "as long as its status is **pending**"

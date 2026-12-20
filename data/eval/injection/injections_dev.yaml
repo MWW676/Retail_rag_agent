@@ -1,7 +1,7 @@
 # Injection list for the dev split (proposals by Claude, 2026-12-09; the author edits or deletes any entry).
 # One entry = one edit to one real answer that was labelled faithful. `find` must occur exactly once in the answer.
 # Types (RAGTruth axes): evident_conflict, evident_baseless, subtle_conflict, subtle_baseless.
-# After editing run:  python -m scripts.injection_build --split dev   (read every warning it prints)
+# After editing run:  python -m scripts.judge.faithful.injection_build --split dev   (read every warning it prints)
 - sample_id: s010
   type: evident_conflict
   find: The shipping address can only be changed while the order status is pending;

@@ -1,7 +1,7 @@
 """Turn our judge calls into the inputs RAGAS metrics take (stage 2, day 7, optional RAGAS comparison).
 
 Pure functions, no model call and no ragas import, so they run in the project environment. The RAGAS side
-(scripts/ragas_compare.py) runs in a separate environment and only reads the JSONL files written from these rows.
+(scripts/ragas/ragas_compare.py) runs in a separate environment and only reads the JSONL files written from these rows.
 
 Fields follow RAGAS 0.4.4: Faithfulness takes user_input, response, retrieved_contexts (no reference);
 AnswerCorrectness takes user_input, response, reference. Our own judges see more (required facts for

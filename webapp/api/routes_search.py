@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from webapp.api import deps
+from webapp.api.judges import judge_verdicts
 from webapp.api.labels import labels_for_run
 from webapp.api.routes_index import project
 from src.core.config import AppConfig
@@ -126,6 +127,17 @@ def ask(req: AskRequest):
     }
 
 
+def _usage(tc: dict | None) -> dict | None:
+    """Token counts of one saved call. Thinking tokens are the total minus input and output when the
+    API left the field empty (it does for models that did not think)."""
+    if not tc or tc.get("prompt_token_count") is None:
+        return None
+    prompt, out, total = tc.get("prompt_token_count") or 0, tc.get("candidates_token_count") or 0, tc.get("total_token_count") or 0
+    thinking = tc.get("thoughts_token_count")
+    return {"input": prompt, "output": out, "total": total,
+            "thinking": thinking if thinking is not None else max(0, total - prompt - out)}
+
+
 @router.post("/replay")
 def replay(req: ReplayRequest):
     records = [r for r in deps.read_run_log() if r.get("run_id") == req.run_id and r.get("golden_id") == req.golden_id]
@@ -158,7 +170,10 @@ def replay(req: ReplayRequest):
         "answer": {"answer": rec["answer"], "cited_chunk_ids": rec["cited_chunk_ids"], "refused": rec["refused"]}
         if rec["status"] == "SUCCESS" else None,
         "tokens": (rec.get("token_counts") or {}).get("token_used"),
+        "usage": _usage(rec.get("token_counts")),
+        "prompt_chars": len(prompt["system"]) + len(prompt["user"]) if prompt else None,
         "timings": {"retrieval_ms": rec.get("retrieval_ms"), "generation_ms": rec.get("generation_ms")},
         "query_point": None, "gold": golden,
         "label": {k: label[k] for k in ("faithful", "correct", "note", "split")} if label else None,
+        "judge": judge_verdicts(label.get("sample_id"), label.get("split")) if label else None,
     }

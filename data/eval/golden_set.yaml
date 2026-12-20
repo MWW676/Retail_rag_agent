@@ -544,3 +544,16 @@ items:
       - fact: "Explicit user confirmation is required before any update action"
         source: {source: policy.md, section: "Retail agent policy"}
     origin: "2026-12-02 drafted, reviewed"
+
+  # --- added from a live question ---
+  - id: g051
+    question: "my order is placed 4 days ago, and it is still pending. Can i cancel it?"
+    category: paraphrase
+    reference_answer: "Yes, you can cancel order as long as it is under pending status. Once it has moved pass that status, it cannot be cancelled."
+    required_facts:
+      - fact: "Only pending order can be cancelled"
+        source: {source: "01_how_to_cancel_an_order.md", section: "How to cancel an order"}
+      - fact: "Other statuses' order cannot be cancelled"
+        source: {source: "02_why_cant_i_cancel_my_order.md", section: "Why can't I cancel my order?"}
+    origin: "2026-12-20 live question 0e5fed04a1f3"
+    added_at: "2026-12-20T09:22:20+00:00"

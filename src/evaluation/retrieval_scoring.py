@@ -23,6 +23,8 @@ def evaluate_retrieval(records: dict[str, dict], golden: list[GoldenItem], looku
 
         record = records.get(golden_id)
         if not record:
+            if golden_item.added_at:  # added after this run was made: it cannot be in it
+                continue
             raise ValueError(f"Missing record for golden id: {golden_id}.")
         retrieved = record["retrieved"]
         ranked = []

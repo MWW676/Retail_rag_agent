@@ -6,3 +6,5 @@ data/chroma/
 data/runs/
 docs/
 .DS_Store
+webapp/web/node_modules/
+webapp/web/dist/

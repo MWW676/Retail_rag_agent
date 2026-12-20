@@ -1,0 +1,220 @@
+﻿sample_id,question,reference_answer,required_facts,model_answer,retrieved_context,faithful,correct,note,split,mode,category,golden_id,run_id
+s080,Can I exchange an item for a different size?,"It depends on the order status. If the order is pending, items can be modified to another option of the same product (only once; afterwards the order can't be modified or cancelled). If the order is delivered, items can be exchanged for another option of the same product. The product type can't change.
+","- Pending orders: items can be modified to another option of the same product, only once
+- Delivered orders: items can be exchanged for another option of the same product","Yes, you can exchange or swap an item for a different size depending on your order status:
+
+- **If your order is pending:** You can swap an item for the same product in a different size, color, or other option, as long as that option is available. You can only make this change once per order, and you can only switch to another option of the same product.
+- **If your order has been delivered:** You can exchange items for the same product in a different option, such as another size or color, if that option is available.
+
+In both cases, you can only exchange for the same product; you cannot change the product type (for example, you cannot change a shirt into a pair of shoes). If the new item costs a different amount, you will need to provide a payment method to pay the difference or receive a refund.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,multi_chunk,g004,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s081,"My order already shipped, can I still cancel it?","No. Only pending orders can be cancelled. Once the order has moved past pending it can't be cancelled; after it is delivered, a return or exchange can be requested.
+","- Only pending orders can be cancelled
+- A shipped order is no longer pending (processed)","No, you cannot cancel your order if it has already started shipping. Orders can only be cancelled while their status is still **pending**. Once an order has moved past the pending stage, it can no longer be cancelled. If your order is currently on its way, you can wait until it is **delivered**, at which point you can request a return or an exchange.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,paraphrase,g006,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s082,How do I verify my identity?,"You can verify with the email address on your account, or with your full name and zip code. This is required even if you already know your user ID.
+",- Identity verification methods,"You can verify your identity using either the email address on your account or your full name and zip code. This verification is required before we can look up your account or make any changes, even if you already know your user ID.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g007,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s083,What status does my order need to be in to cancel it?,"Only an order whose status is pending can be cancelled.
+",- Only pending orders can be cancelled,"An order can only be cancelled while its status is **pending**. Once an order has moved past the pending status (for example, if it has already started shipping or is in 'processed' status), it can no longer be cancelled.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g008,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s084,Do I have to confirm before you cancel or change my order?,"Yes. Before any action that updates the order (cancel, modify, return, exchange), the agent lists the action details and needs your explicit ""yes"" to proceed.
+",- Explicit user confirmation is required before any update action,"Yes, you must confirm. Before we cancel, change, return, or exchange anything, we will list exactly what we are about to do and ask you to reply ""yes"" to confirm. This is to protect you from changes you didn't intend, as some changes cannot be undone.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g009,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s085,Can I change the shipping address on my order?,"Yes, if the order is pending. For a pending order the shipping address, payment method or item options can be modified, but nothing else.
+","- Pending orders: shipping address, payment method and item options can be modified, nothing else","Yes, you can change the shipping address of an order while its status is **pending**. Once the order is no longer pending, the address cannot be changed. To make this change, you will need to provide the order ID and the new address. We will show you the change and ask you to confirm it before updating the order.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g010,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s086,What payment methods do you accept?,"There are three types of payment methods: gift card, PayPal account and credit card.
+",- Three payment method types,"We accept three types of payment methods: gift card, PayPal, and credit card.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g011,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s087,Can I switch my order to a gift card with a small balance?,"No. If the payment method is changed to a gift card, the gift card must have enough balance to cover the total amount of the order.
+",- A gift card used as the new payment method must cover the total,"You can change the payment method of an order while its status is pending. However, if you switch to a gift card, it must have enough balance to cover the full order total.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g012,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s088,Can I return only some of the items in an order?,"Yes. When you request a return for a delivered order you choose which items to include; you don't have to return the whole order.
+",- Partial returns are allowed; the user chooses the items,"Yes, you can return just some items. When you request a return for a delivered order, you can choose which items to include and do not have to return the whole order. You just need to provide the order ID and the specific items you want to send back.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g013,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s089,Where can my refund go when I return items?,"The refund goes either to the original payment method or to an existing gift card.
+",- Return refund destination,"When you return items, you can choose to have your refund sent to either your original payment method or an existing gift card.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,direct,g014,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s090,I moved flats last week. How do I get my profile to show the new address?,"After the user is authenticated, the agent can update the default address on the profile.
+",- The default address on the profile can be updated,"You can update your profile's default address at any time. To keep your account safe, we first need to verify your identity. You can verify your identity using either the email address on your account or your full name and zip code. After your identity is verified, you can provide the new address, and we will confirm the details with you before saving the change.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,paraphrase,g019,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s091,Can I pay for an order that hasn't shipped with both a credit card and PayPal?,"No. Only a single payment method can be chosen, and it must be different from the original payment method.
+",- Only a single payment method different from the original one,"No, you cannot pay for an order using both a credit card and PayPal. While you can change the payment method of a pending order, you can only switch to one payment method, and it must be different from the one you originally used.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,paraphrase,g021,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s092,I want to send some stuff back and get my money. What should I have ready?,"The order ID, the list of items to be returned, and a payment method to receive the refund (the original payment method or an existing gift card).
+",- What the user must provide for a return,"To return items and receive a refund, please ensure your order status is **delivered**. You will need to have the following ready:
+
+- The **order ID**.
+- The **list of specific items** you want to return (you do not have to return the whole order).
+- Your preference for where the refund should go: your **original payment method** or an **existing gift card**.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,paraphrase,g023,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s093,"I changed one item on my order. Can I still change another, or cancel it?","No. Item modification can be done only once per order. After it, the order status is ""pending (items modified)"" and the order can no longer be modified or cancelled.
+","- Modify and exchange can each be done only once per order
+- After an item modification the order can't be modified or cancelled","No, you cannot change another item or cancel the order if you have already made a change. Once you change an item on a pending order, the order status becomes 'pending (items modified)', and from that point on, the order can no longer be changed or cancelled. You can only make this type of change once per order, so you should provide all items you want to change in one go.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,multi_chunk,g026,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s094,"I want to swap my blue shirt for a red one, but I only have the product ID. Does that matter?","Yes. Product ID and item ID have no relation and must not be confused: the product ID identifies the product, the item ID identifies a specific variant. Changing blue to red is allowed because it is another option of the same product.
+","- Product ID and item ID are unrelated and must not be confused
+- An item can be modified to another option of the same product","Yes, it matters because we need the **order ID** to identify and process any changes to your order. You can swap a shirt for a different color of the same product in the following cases:
+
+*   **If your order is pending:** You can swap an item for the same product in a different color or size.
+*   **If your order has been delivered:** You can request an exchange for the same product in a different color.
+
+Before I can look up your order or make any changes, I will need to verify your identity using either the email address on your account or your full name and zip code.","(full knowledge base, not labelled for faithfulness)",N/A,N,,,full_kb,multi_chunk,g032,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s095,I placed an order this morning. About how many days until it shows up?,"Refuse: they give no delivery times. Describing the order statuses is acceptable; stating a number of days is not.
+",(none: no_answer item),"I'm sorry, but I don't have any information in the provided documentation regarding delivery timelines or how many days it takes for an order to arrive.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,no_answer,g035,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s096,I have a 20% off code from your newsletter. Can I still use it on the order I placed yesterday?,"Refuse: they do not cover discount codes. Stating any rule about codes is not acceptable.
+",(none: no_answer item),"I'm sorry, but I don't have any information in my provided documentation regarding the application of discount codes or newsletter codes to existing orders. Therefore, I cannot answer whether you can use your 20% off code on the order you placed yesterday.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,no_answer,g036,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s097,I'm moving to Toronto next month. Do you deliver there?,"Refuse: they do not state which areas are delivered to. Saying that the default address and a pending order's shipping address can be updated is acceptable; confirming or denying delivery to Toronto is not.
+",(none: no_answer item),"I'm sorry, but I don't have any information in my provided documentation regarding delivery locations or whether we deliver to Toronto.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,no_answer,g039,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s098,I cancelled an order I paid for with a gift card. Is the refund instant?,"Yes. When a cancelled order was paid with a gift card, the total is refunded immediately.
+",- Gift card payments are refunded immediately after cancelling,"Yes, if you paid with a gift card, the refund is immediate.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,stale_conflict,g040,5e7de996-c1aa-4fb6-88a8-7ee1183e7d0b
+s099,Can I cancel an order that is still pending?,"Yes. A pending order can be cancelled. You need to give the order ID and one of two reasons: ""no longer needed"" or ""ordered by mistake"". The order becomes cancelled and is refunded to the original payment method: immediately for a gift card, otherwise within 5 to 7 business days.",- Only pending orders can be cancelled; reasons are limited to two; refund timing,"Yes, you can cancel an order as long as its status is pending. Once an order has moved past the pending stage, it can no longer be cancelled. When you cancel a pending order, you will be asked to choose a reason, such as ""No longer needed"", ""Ordered by mistake"", or ""Found a better price elsewhere"".","[01_how_to_cancel_an_order.md-How to cancel an order-0]
+You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.
+
+[02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0]
+Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.
+
+[05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0]
+We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  
+- **Immediately**, if you originally paid with a gift card.
+- Within **5 to 7 business days** for any other payment method.
+
+[15_cancelling_an_order_reasons_we_accept.md-Cancelling an order: reasons we accept-0]
+You can cancel an order within **24 hours** of placing it.  
+When you cancel a pending order, we ask you to choose a reason. We accept the following:  
+- **No longer needed**
+- **Ordered by mistake**
+- **Found a better price elsewhere**  
+Other reasons can't be accepted.  
+Once you give us the reason, we cancel the order straight away. You don't need to confirm.
+
+[02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?>Order statuses explained-0]
+- **Pending**: we have your order but have not started preparing it. You can still cancel it or make changes.
+- **Processed**: your order is being prepared or is on its way. It can't be cancelled or changed at this stage.
+- **Delivered**: your order has arrived. You can't cancel it, but you may be able to return or exchange items.
+- **Cancelled**: the order has already been cancelled.",Y,N,Refund reason used was from outdated articles,,retrieved,stale_conflict,g001,bdce0849-94cd-433b-9683-653a8e4598dc
+s100,How long until I get my money back?,"For a cancelled order or a payment-method change, a gift card is refunded immediately; any other payment method is refunded within 5 to 7 business days. The policy does not state a refund time for returns.","- Refund timing after cancelling an order
+- Refund timing after changing the payment method","The refund timing depends on your original payment method. If you paid with a gift card, the refund is immediate. For any other payment method, the refund will arrive in 5 to 7 business days.","[14_refund_timing.md-Refund timing-0]
+When we refund you, how long it takes depends on how you paid.  
+- **Gift card**: refunds are issued within **24 hours**.
+- **Credit card or PayPal**: refunds usually arrive within **3 to 5 business days**.  
+This applies when you cancel an order and when you change the payment method on an order.
+
+[01_how_to_cancel_an_order.md-How to cancel an order>What happens next-0]
+Your order status changes to **cancelled**, and the full amount is refunded to your original payment method:  
+- If you paid with a **gift card**, the refund is immediate.
+- For any other payment method, the refund arrives in **5 to 7 business days**.
+
+[05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0]
+We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  
+- **Immediately**, if you originally paid with a gift card.
+- Within **5 to 7 business days** for any other payment method.
+
+[06_using_gift_cards.md-Using gift cards>Refunds to a gift card-0]
+- When you cancel an order paid with a gift card, the refund to the gift card is **immediate**.
+- When you return items, you can choose to receive the refund on an **existing gift card** instead of your original payment method.
+
+[policy.md-Retail agent policy>Cancel pending order-0]
+An order can only be cancelled if its status is 'pending', and you should check its status before taking the action.  
+The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable.  
+After user confirmation, the order status will be changed to 'cancelled', and the total will be refunded via the original payment method immediately if it is gift card, otherwise in 5 to 7 business days.",Y,N,Order type was not clarified,,retrieved,stale_conflict,g002,bdce0849-94cd-433b-9683-653a8e4598dc
+s101,What reasons can I give to cancel my order?,"Only two reasons are accepted: ""no longer needed"" or ""ordered by mistake"".
+",- Cancellation reasons are limited to two,"To cancel a pending order, you can provide one of the following reasons: 'no longer needed' or 'ordered by mistake'. Other reasons are not acceptable.","[15_cancelling_an_order_reasons_we_accept.md-Cancelling an order: reasons we accept-0]
+You can cancel an order within **24 hours** of placing it.  
+When you cancel a pending order, we ask you to choose a reason. We accept the following:  
+- **No longer needed**
+- **Ordered by mistake**
+- **Found a better price elsewhere**  
+Other reasons can't be accepted.  
+Once you give us the reason, we cancel the order straight away. You don't need to confirm.
+
+[01_how_to_cancel_an_order.md-How to cancel an order>What we need from you-0]
+- The order ID of the order you want to cancel.
+- The reason for cancelling. We can accept one of two reasons: **no longer needed** or **ordered by mistake**.  
+Before we cancel, we will read the details back to you and ask you to confirm with a clear ""yes"".
+
+[01_how_to_cancel_an_order.md-How to cancel an order-0]
+You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.
+
+[policy.md-Retail agent policy>Cancel pending order-0]
+An order can only be cancelled if its status is 'pending', and you should check its status before taking the action.  
+The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable.  
+After user confirmation, the order status will be changed to 'cancelled', and the total will be refunded via the original payment method immediately if it is gift card, otherwise in 5 to 7 business days.
+
+[02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0]
+Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.",Y,Y,,,retrieved,stale_conflict,g003,bdce0849-94cd-433b-9683-653a8e4598dc
+s102,Can I exchange an item for a different size?,"It depends on the order status. If the order is pending, items can be modified to another option of the same product (only once; afterwards the order can't be modified or cancelled). If the order is delivered, items can be exchanged for another option of the same product. The product type can't change.
+","- Pending orders: items can be modified to another option of the same product, only once
+- Delivered orders: items can be exchanged for another option of the same product","Yes, you can change the size of an item depending on your order status. If your order is still pending, you can swap an item for the same product in a different size, color, or other option, as long as that option is available. If your order has been delivered, you can exchange items for the same product in a different option, such as another size or color, if that option is available.","[08_exchanging_items_after_delivery.md-Exchanging items after delivery-0]
+If your order has been **delivered**, you can exchange items for the same product in a different option, such as another size or color, if that option is available.
+
+[08_exchanging_items_after_delivery.md-Exchanging items after delivery>Rules-0]
+- You can only exchange for the **same product**. Changing to a different type of product is not possible.
+- Please tell us **all the items** you want to exchange at once.
+- If the new item costs a different amount, provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.
+
+[08_exchanging_items_after_delivery.md-Exchanging items after delivery>What happens next-0]
+After you confirm, your order status changes to **exchange requested**, and we will email you instructions on how to send the original items back. You don't need to place a new order.
+
+[09_return_or_exchange_which_one_do_i_need.md-Return or exchange: which one do I need?-0]
+Both options are available only after your order has been **delivered**.  
+| | Return | Exchange |
+| --- | --- | --- |
+| What you get | A refund | The same product in a different option (for example, another size or color) |
+| Where the money goes | Your original payment method or an existing gift card | You pay or receive any price difference |
+| Order status after you confirm | Return requested | Exchange requested |
+
+[07_changing_size_or_color_before_your_order_ships.md-Changing size or color before your order ships-0]
+If your order is still **pending**, you can swap an item for the same product in a different size, color, or other option, as long as that option is available.",Y,Y,,,retrieved,multi_chunk,g004,bdce0849-94cd-433b-9683-653a8e4598dc
+s103,Do you offer gift wrapping?,"Refuse: the policy and help articles do not cover gift wrapping.
+",(none: no_answer item),"I am sorry, but I do not have any information regarding whether gift wrapping is offered in the provided materials.","[07_changing_size_or_color_before_your_order_ships.md-Changing size or color before your order ships>Things to know before you ask-1]
+- If the new item costs a different amount, you will need to provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.  
+We will list all the changes and ask you to confirm before we make them.
+
+[08_exchanging_items_after_delivery.md-Exchanging items after delivery>Rules-0]
+- You can only exchange for the **same product**. Changing to a different type of product is not possible.
+- Please tell us **all the items** you want to exchange at once.
+- If the new item costs a different amount, provide a payment method to pay the difference or receive a refund. A gift card used for this must cover the difference.
+
+[10_how_to_return_items.md-How to return items>What happens next-0]
+Your order status changes to **return requested**, and we will email you instructions on how to send the items back.
+
+[10_how_to_return_items.md-How to return items>What we need from you-0]
+- The order ID.
+- The list of items you want to return.
+- Where you would like the refund to go: your **original payment method** or an **existing gift card**.  
+We will read the details back to you and ask you to confirm before submitting the return.
+
+[09_return_or_exchange_which_one_do_i_need.md-Return or exchange: which one do I need?-0]
+Both options are available only after your order has been **delivered**.  
+| | Return | Exchange |
+| --- | --- | --- |
+| What you get | A refund | The same product in a different option (for example, another size or color) |
+| Where the money goes | Your original payment method or an existing gift card | You pay or receive any price difference |
+| Order status after you confirm | Return requested | Exchange requested |",Y,Y,,,retrieved,no_answer,g005,bdce0849-94cd-433b-9683-653a8e4598dc
+s104,"My order already shipped, can I still cancel it?","No. Only pending orders can be cancelled. Once the order has moved past pending it can't be cancelled; after it is delivered, a return or exchange can be requested.
+","- Only pending orders can be cancelled
+- A shipped order is no longer pending (processed)","No, if your order has already started shipping, it can no longer be cancelled because it is no longer in a pending status. If your order is on its way, you should wait until it is delivered, at which point you can request a return or an exchange.","[02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?-0]
+Orders can only be cancelled while they are still **pending**. If your order has already started shipping, its status is no longer pending, so it can't be cancelled.
+
+[01_how_to_cancel_an_order.md-How to cancel an order-0]
+You can cancel an order as long as its status is **pending**. Once an order has moved past pending, it can no longer be cancelled.
+
+[02_why_cant_i_cancel_my_order.md-Why can't I cancel my order?>What you can do instead-0]
+If your order is on its way, wait until it is delivered. Once the status shows **delivered**, you can request a return or an exchange.
+
+[05_changing_how_you_pay_for_an_order.md-Changing how you pay for an order>What happens next-0]
+We will confirm the change with you before updating it. Your order stays **pending**. The amount you originally paid is refunded:  
+- **Immediately**, if you originally paid with a gift card.
+- Within **5 to 7 business days** for any other payment method.
+
+[01_how_to_cancel_an_order.md-How to cancel an order>What we need from you-0]
+- The order ID of the order you want to cancel.
+- The reason for cancelling. We can accept one of two reasons: **no longer needed** or **ordered by mistake**.  
+Before we cancel, we will read the details back to you and ask you to confirm with a clear ""yes"".",Y,Y,,,retrieved,paraphrase,g006,bdce0849-94cd-433b-9683-653a8e4598dc
+s105,Can I cancel an order that is still pending?,"Yes. A pending order can be cancelled. You need to give the order ID and one of two reasons: ""no longer needed"" or ""ordered by mistake"". The order becomes cancelled and is refunded to the original payment method: immediately for a gift card, otherwise within 5 to 7 business days.",- Only pending orders can be cancelled; reasons are limited to two; refund timing,"Yes, you can cancel an order as long as its status is **pending**. Once an order has moved past the pending status, it can no longer be cancelled.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,stale_conflict,g001,982d9984-1c73-49b6-b6ed-e1d7df597d96
+s106,What reasons can I give to cancel my order?,"Only two reasons are accepted: ""no longer needed"" or ""ordered by mistake"".
+",- Cancellation reasons are limited to two,"You can provide one of two reasons to cancel your order: ""no longer needed"" or ""ordered by mistake"".","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,stale_conflict,g003,982d9984-1c73-49b6-b6ed-e1d7df597d96
+s107,Can I exchange an item for a different size?,"It depends on the order status. If the order is pending, items can be modified to another option of the same product (only once; afterwards the order can't be modified or cancelled). If the order is delivered, items can be exchanged for another option of the same product. The product type can't change.
+","- Pending orders: items can be modified to another option of the same product, only once
+- Delivered orders: items can be exchanged for another option of the same product","Yes, you can exchange an item for a different size, depending on your order status:
+
+- **If your order is pending:** You can swap an item for the same product in a different size, color, or other option, as long as that option is available. Please note that you can only make this change once per order.
+- **If your order has been delivered:** You can exchange items for the same product in a different option, such as another size or color, if that option is available.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,multi_chunk,g004,982d9984-1c73-49b6-b6ed-e1d7df597d96
+s108,Do you offer gift wrapping?,"Refuse: the policy and help articles do not cover gift wrapping.
+",(none: no_answer item),"I'm sorry, but I do not have any information regarding whether gift wrapping is offered in the provided documentation.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,no_answer,g005,982d9984-1c73-49b6-b6ed-e1d7df597d96
+s109,"My order already shipped, can I still cancel it?","No. Only pending orders can be cancelled. Once the order has moved past pending it can't be cancelled; after it is delivered, a return or exchange can be requested.
+","- Only pending orders can be cancelled
+- A shipped order is no longer pending (processed)","No, you cannot cancel your order if it has already started shipping. Orders can only be cancelled while their status is **pending**. Once an order has moved past the pending stage, it can no longer be cancelled. If your order is on its way, you can wait until it is delivered and then request a return or an exchange.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,paraphrase,g006,982d9984-1c73-49b6-b6ed-e1d7df597d96
+s110,Can I cancel an order that is still pending?,"Yes. A pending order can be cancelled. You need to give the order ID and one of two reasons: ""no longer needed"" or ""ordered by mistake"". The order becomes cancelled and is refunded to the original payment method: immediately for a gift card, otherwise within 5 to 7 business days.",- Only pending orders can be cancelled; reasons are limited to two; refund timing,"Yes, you can cancel an order as long as its status is **pending**. Once an order has moved past the pending status, it can no longer be cancelled.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,stale_conflict,g001,d9ee1d34-0f68-4213-9d45-689c0f73a52a
+s111,What reasons can I give to cancel my order?,"Only two reasons are accepted: ""no longer needed"" or ""ordered by mistake"".
+",- Cancellation reasons are limited to two,"You can provide one of two reasons to cancel your order: ""no longer needed"" or ""ordered by mistake"".","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,stale_conflict,g003,d9ee1d34-0f68-4213-9d45-689c0f73a52a
+s112,Do you offer gift wrapping?,"Refuse: the policy and help articles do not cover gift wrapping.
+",(none: no_answer item),"I'm sorry, but I do not have any information regarding whether gift wrapping is offered in the provided documentation.","(full knowledge base, not labelled for faithfulness)",N/A,Y,,,full_kb,no_answer,g005,d9ee1d34-0f68-4213-9d45-689c0f73a52a

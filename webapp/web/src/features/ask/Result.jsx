@@ -12,7 +12,7 @@ export default function Result({ d, onSubmit, preview }) {
   const focus = (open === 'citations' && d.retrieved.some((r) => r.is_cited)) ? 'citations'
     : (open === 'gold' && d.retrieved.some((r) => r.is_gold)) ? 'gold' : ''
   return (
-    <section className="stack">
+    <section className="stack ask">
       <div className="res-top"><SearchBar initial={d.question} onSubmit={onSubmit} /></div>
       {preview && <div className="previewbar">DESIGN PREVIEW · this saved answer is shown as if the question were not in the golden set.</div>}
 

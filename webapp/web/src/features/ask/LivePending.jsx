@@ -14,7 +14,7 @@ export default function LivePending({ question, phase, ret, config, onSubmit }) 
     retrieved: ret?.retrieved ?? [], collection: config.chunk_size ? `policy_cs${config.chunk_size}` : 'policy_cs_full',
   }
   return (
-    <section className="stack">
+    <section className="stack ask">
       <div className="res-top"><SearchBar initial={question} onSubmit={onSubmit} /></div>
       <div className="card glow"><div className="card-head"><h3>ANSWER</h3></div><Skel lines={3} /></div>
       <RunTrace d={d} live={phase} />

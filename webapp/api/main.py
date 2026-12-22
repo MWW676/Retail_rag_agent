@@ -9,12 +9,12 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from webapp.api import deps
-from webapp.api import routes_config, routes_experiments, routes_index, routes_kb, routes_live, routes_runs, routes_search, routes_workbench
+from webapp.api import routes_config, routes_evaluation, routes_experiments, routes_index, routes_kb, routes_library, routes_live, routes_runs, routes_search, routes_workbench
 
 app = FastAPI(title="Retail RAG workbench API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
-for module in (routes_kb, routes_index, routes_search, routes_live, routes_runs, routes_config, routes_experiments, routes_workbench):
+for module in (routes_kb, routes_index, routes_search, routes_live, routes_runs, routes_config, routes_experiments, routes_workbench, routes_evaluation, routes_library):
     app.include_router(module.router)
 
 

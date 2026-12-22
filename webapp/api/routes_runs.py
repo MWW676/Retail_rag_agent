@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from webapp.api import deps
 from webapp.api.labels import labels_for_run, read_labels, summarize_labels
 from src.evaluation.generation_scoring import evaluate_generation, summarize_generation
-from src.evaluation.retrieval_scoring import build_chunk_lookup, evaluate_retrieval, summarize_retrieval
+from src.evaluation.retrieval_scoring import build_chunk_lookup, describe_retrieval, evaluate_retrieval, summarize_retrieval
 from src.utils.run_logger import load_latest_records
 
 router = APIRouter(prefix="/api", tags=["runs"])
@@ -71,7 +71,8 @@ def _evaluate(run_id: str) -> dict:
             lookup = build_chunk_lookup(cfg.get("chunk_size"))
             rows = evaluate_retrieval(all_recs, golden_items, lookup, ks=ks)
             res["retrieval"] = {"available": True, "ks": list(ks), "rows": rows,
-                                "summary": summarize_retrieval(rows)}
+                                "summary": summarize_retrieval(rows),
+                                "details": describe_retrieval(all_recs, golden_items, lookup, max(ks))}
         except (ValueError, KeyError) as e:
             res["retrieval"]["reason"] = f"Not scored: {e}"
 
@@ -98,6 +99,7 @@ def run_items(run_id: str):
     recs = load_latest_records(deps.RUNS_LOG, run_id)
     labels = labels_for_run(run_id)
     retr = {r["golden_id"]: r for r in res["retrieval"].get("rows", [])} if res["retrieval"]["available"] else {}
+    found = {q["golden_id"]: q["status"] for q in res["retrieval"].get("details", [])}
     gen = {r["golden_id"]: r for r in res["generation"]["rows"]}
     top = max(res["retrieval"].get("ks", [5]), default=5)
     items = []
@@ -114,6 +116,9 @@ def run_items(run_id: str):
             "invalid_citations": ge["invalid_citations"] if ge else None,
             "leaked_sources": ge["leaked_sources"] if ge else None,
             "faithful": lab["faithful"] if lab else None, "correct": lab["correct"] if lab else None,
+            "note": lab["note"] if lab else None,
+            "retrieval": found.get(g.id),  # all | partial | missed; None when retrieval is not scored on this question
+            "answer": rec.get("answer"), "reference_answer": g.reference_answer,
         })
     return {"run_id": run_id, "hit_k": top, "items": items}
 

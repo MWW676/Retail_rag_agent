@@ -12,13 +12,13 @@ def _row(sample_id, judge, verdict, version, status="SUCCESS"):
             "prompt_version": version, "status": status}
 
 
-def test_prefers_reported_version_per_judge(tmp_path, monkeypatch):
+def test_prefers_the_version_named_in_preferred(tmp_path, monkeypatch):
     monkeypatch.setattr(judges, "JUDGE_DIR", tmp_path)
     m = judges.JUDGE_MODEL
     _write(tmp_path / f"judge_dev_{m}_v2.jsonl", [_row("s1", "correct", "Y", "v2"), _row("s1", "faithful", "N", "v2")])
     _write(tmp_path / f"judge_dev_{m}_v3.jsonl", [_row("s1", "correct", "N", "v3"), _row("s1", "faithful", "Y", "v3")])
     out = judges.judge_verdicts("s1", "dev")
-    assert out["correct"]["prompt"] == "v2" and out["correct"]["verdict"] == "Y"
+    assert out["correct"]["prompt"] == "v3" and out["correct"]["verdict"] == "N"
     assert out["faithful"]["prompt"] == "v3" and out["faithful"]["verdict"] == "Y"
 
 

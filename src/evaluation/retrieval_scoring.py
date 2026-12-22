@@ -72,3 +72,33 @@ def summarize_retrieval(per_item: list[dict]) -> dict:
 
     out["missed"] = [item["golden_id"] for item in per_item if not item[f"hit@{last_k}"]]
     return out
+
+
+def describe_retrieval(records: dict[str, dict], golden: list[GoldenItem], lookup: dict[str, SectionRef], k: int) -> list[dict]:
+    """One entry per scored question, for reading rather than averaging: what each required section was,
+    where (if anywhere) it ranked in the top k, and what the top k actually were.
+    Same questions and same exact (source, section) matching as evaluate_retrieval; status is
+    "all" (every required section in the top k), "partial" (some) or "missed" (none)."""
+    out = []
+    for item in golden:
+        record = records.get(item.id)
+        if not item.required_facts or not record:
+            continue
+        ranked = [(cid, score, lookup[cid]) for cid, score in record["retrieved"]]
+        gold = {(f.source.source, f.source.section) for f in item.required_facts}
+        top = ranked[:k]
+        required = []
+        for fact in item.required_facts:
+            ref = (fact.source.source, fact.source.section)
+            rank = next((i + 1 for i, (_, _, r) in enumerate(top) if r == ref), None)
+            required.append({"fact": fact.fact, "source": ref[0], "section": ref[1], "rank": rank})
+        found = {(r["source"], r["section"]) for r in required if r["rank"] is not None}
+        first = next((i + 1 for i, (_, _, r) in enumerate(ranked) if r in gold), None)
+        out.append({
+            "golden_id": item.id, "category": item.category, "question": item.question,
+            "status": "all" if len(found) == len(gold) else "partial" if found else "missed",
+            "n_sections": len(gold), "n_found": len(found), "first_rank": first, "required": required,
+            "retrieved": [{"rank": i + 1, "source": r[0], "section": r[1], "score": score, "is_required": r in gold}
+                          for i, (_, score, r) in enumerate(top)],
+        })
+    return out

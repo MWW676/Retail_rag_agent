@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { wbItem, wbQueue } from '../../api/client.js'
+import { getRuns, wbItem, wbQueue } from '../../api/client.js'
+import JudgeAgreement from './JudgeAgreement.jsx'
+import { GenerationLayer, RetrievalLayer } from './Layers.jsx'
+import RunComparison from './RunComparison.jsx'
 import Workbench from './Workbench.jsx'
-
-function Placeholder({ title, line }) {
-  return (
-    <div className="ph">
-      <h3>{title}</h3>
-      <span>{line}</span>
-    </div>
-  )
-}
 
 // A question is "in range" by the time that matters for its state: when it was asked while it waits for a label,
 // when it was labelled once it has one. Empty ends mean no limit (so no range = everything up to now).
@@ -40,10 +34,19 @@ export default function EvaluationPage() {
   const [items, setItems] = useState({}) // live_id -> full item, loaded on demand
   const [err, setErr] = useState('')
   const [open, setOpen] = useState(true)
+  const [runs, setRuns] = useState(null)
+  const [runsErr, setRunsErr] = useState('')
+
+  useEffect(() => {
+    getRuns().then((r) => setRuns(r.runs)).catch((e) => setRunsErr(e.message))
+  }, [])
 
   useEffect(() => {
     wbQueue()
-      .then((q) => setEntries([...q.unlabelled, ...q.labelled]))
+      .then((q) => {
+        setEntries([...q.unlabelled, ...q.labelled])
+        setOpen(q.unlabelled.length > 0) // nothing to label: start folded. Only on load, so finishing the last one never closes it
+      })
       .catch((e) => setErr(e.message))
   }, [])
 
@@ -104,7 +107,7 @@ export default function EvaluationPage() {
               <input type="date" aria-label="To" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setCurrentId(null) }} />
               {(from || to) && <button type="button" className="btn-s" onClick={() => { setFrom(''); setTo(''); setCurrentId(null) }}>Clear</button>}
             </div>
-            <button type="button" className="btn-s" onClick={() => setOpen((o) => !o)}>{open ? 'Hide workbench ▴' : 'Start labelling ▾'}</button>
+            <button type="button" className="btn-s" onClick={() => setOpen((o) => !o)}>{open ? 'Hide workbench ▴' : counts.todo > 0 ? 'Start labelling ▾' : 'Show workbench ▾'}</button>
           </div>
         )}
         {entries.length > 0 && (
@@ -131,9 +134,11 @@ export default function EvaluationPage() {
             onSaved={onSaved} onPromoted={onPromoted} />
         : <div className="loading">Loading the question…</div>)}
 
-      <Placeholder title="RETRIEVAL LAYER" line="hit@k, coverage@k, MRR by run and by category, chunk-size sweep." />
-      <Placeholder title="GENERATION LAYER" line="Faithful and correct rates, refusal outcomes, judge versus human agreement, RAGAS comparison." />
-      <Placeholder title="RUN HISTORY" line="Trends across runs; replaces the separate Dashboard page." />
+      {runsErr && <div className="errbox">Cannot load the runs: {runsErr}</div>}
+      {runs && <RetrievalLayer runs={runs} />}
+      {runs && <GenerationLayer runs={runs} />}
+      <JudgeAgreement />
+      {runs && <RunComparison runs={runs} />}
     </section>
   )
 }

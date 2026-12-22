@@ -1,13 +1,27 @@
 import { yn, secText } from './derive.js'
 
+// One block of evidence: a small label and what belongs to it. The gap between blocks is wider than the gap inside one.
+function Sec({ title, meta, children }) {
+  return (
+    <div className="msec">
+      <h4>{title}{meta && <span>{meta}</span>}</h4>
+      {children}
+    </div>
+  )
+}
+
+function Human({ v }) {
+  return <Sec title="HUMAN LABEL"><p><b className={yn(v)[1]}>{v ? yn(v)[0] : 'Not labelled'}</b></p></Sec>
+}
+
 function JudgeRow({ j, model }) {
   if (!j) return null
   const [label, cls] = yn(j.verdict)
   return (
-    <>
-      <h4>LLM JUDGE · {model} · prompt {j.prompt}</h4>
-      <p><b className={cls}>{label}</b> <span className="why">{j.reason}</span></p>
-    </>
+    <Sec title="LLM JUDGE" meta={`${model} · prompt ${j.prompt}`}>
+      <p><b className={cls}>{label}</b></p>
+      <p className="why">{j.reason}</p>
+    </Sec>
   )
 }
 
@@ -31,15 +45,15 @@ function buildMetrics(d, m) {
         : m.behaveOk ? `matches the golden set, which expects ${expect}` : `golden set expects ${expect}`,
       body: (
         <>
-          <h4>WHAT THE ASSISTANT DID</h4>
-          <p>{refused ? 'It refused to answer and cited no chunk.' : `It answered and cited ${cited.length} chunk${cited.length === 1 ? '' : 's'}.`}</p>
-          <h4>WHAT THE GOLDEN SET EXPECTS</h4>
+          <Sec title="WHAT THE ASSISTANT DID"><p>{refused ? 'It refused to answer and cited no chunk.' : `It answered and cited ${cited.length} chunk${cited.length === 1 ? '' : 's'}.`}</p></Sec>
+          <Sec title="WHAT THE GOLDEN SET EXPECTS">
           {inGolden ? (
             <p>
               {m.expectRefuse ? 'A refusal: the knowledge base does not cover this question.' : 'An answer built from the knowledge base.'}{' '}
               <span className={`chip ${m.behaveOk ? 'ok' : 'bad'}`}>{m.behaveOk ? 'MATCH' : 'MISMATCH'}</span>
             </p>
           ) : <p className="dim">Not in the golden set, so there is no expected behaviour to compare with.</p>}
+          </Sec>
         </>
       ),
     },
@@ -48,8 +62,7 @@ function buildMetrics(d, m) {
       value: cited.length ? (m.allValid ? 'Valid' : 'Invalid') : 'None', cls: cited.length ? (m.allValid ? 'good' : 'bad') : 'na',
       sub: cited.length ? `${cited.length} cited · ${m.allValid ? 'all in the retrieved set' : 'some not retrieved'}` : 'nothing to validate',
       body: cited.length ? (
-        <>
-          <h4>CITED CHUNKS</h4>
+        <Sec title="CITED CHUNKS">
           {cited.map((c) => {
             const r = m.byId[c]
             return r ? (
@@ -66,7 +79,7 @@ function buildMetrics(d, m) {
               </div>
             )
           })}
-        </>
+        </Sec>
       ) : <p>No chunk cited.</p>,
     },
     {
@@ -76,8 +89,7 @@ function buildMetrics(d, m) {
         : noFacts ? 'no fact required' : `${m.factHits} of ${facts.length} required source${facts.length === 1 ? '' : 's'} in the top ${n}`,
       body: !inGolden ? <p className="dim">Hit rank needs the chunks that hold the required facts, which only golden-set questions have.</p>
         : noFacts ? <p>No fact required: the right behaviour is to refuse.</p> : (
-        <>
-          <h4>REQUIRED FACTS' CHUNKS</h4>
+        <Sec title="CHUNKS WITH THE REQUIRED FACTS">
           {facts.map((f) => {
             const k = m.factRank(f)
             return (
@@ -88,7 +100,7 @@ function buildMetrics(d, m) {
               </div>
             )
           })}
-        </>
+        </Sec>
       ),
     },
     {
@@ -98,7 +110,7 @@ function buildMetrics(d, m) {
         : judging ? 'auto check · running' : d.judge_state === 'error' ? 'auto check failed' : 'auto check · not human-verified',
       body: (
         <>
-          <div className="labels"><div className="lab"><span>HUMAN</span><b className={yn(humanF)[1]}>{humanF ? yn(humanF)[0] : 'Not labelled'}</b></div></div>
+          <Human v={humanF} />
           <JudgeRow j={J.faithful} model={J.model} />
         </>
       ),
@@ -109,15 +121,15 @@ function buildMetrics(d, m) {
       sub: inGolden ? 'human label · matches the reference answer' : 'not in the golden set · needs a reference answer',
       body: !inGolden ? <p className="dim">Correctness is judged against a reference answer, which only golden-set questions have.</p> : (
         <>
-          <div className="labels"><div className="lab"><span>HUMAN</span><b className={yn(lab.correct)[1]}>{yn(lab.correct)[0]}</b></div></div>
-          <h4>REFERENCE ANSWER</h4>
+          <Human v={lab.correct} />
+          <Sec title="REFERENCE ANSWER">
           <p className="hl-ref">{(d.gold?.reference_answer || '').trim()}</p>
           {d.gold?.notes && <p className="note">{d.gold.notes}</p>}
+          </Sec>
           {!!facts.length && (
-            <>
-              <h4>REQUIRED FACTS</h4>
+            <Sec title="REQUIRED FACTS">
               <ul className="bul">{facts.map((f) => <li key={f.fact}>{f.fact}</li>)}</ul>
-            </>
+            </Sec>
           )}
           <JudgeRow j={J.correct} model={J.model} />
         </>

@@ -1,7 +1,7 @@
 import pytest
 
 from src.core.models import GoldenItem, RequiredFact, SourceRef
-from src.evaluation.retrieval_scoring import evaluate_retrieval, summarize_retrieval
+from src.evaluation.retrieval_scoring import describe_retrieval, evaluate_retrieval, summarize_retrieval
 
 LOOKUP = {
     "c-a": ("policy.md", "A"),
@@ -92,3 +92,25 @@ def test_item_added_after_the_run_is_skipped_not_an_error():
     with pytest.raises(ValueError):
         evaluate_retrieval({}, [old], {})  # an old item with no record is still an error
     assert evaluate_retrieval({}, [new], {}) == []
+
+
+def test_describe_shows_where_each_required_section_ranked_and_what_came_back():
+    golden = [make_item("g1", "multi_chunk", ["A", "B"]), make_item("g2", "direct", ["A"]), make_item("g3", "direct", ["B"])]
+    golden.append(make_item("g4", "no_answer", []))
+    records = {"g1": make_record("c-x", "c-a", "c-y"), "g2": make_record("c-x", "c-y"), "g3": make_record("c-b")}
+    out = {d["golden_id"]: d for d in describe_retrieval(records, golden, LOOKUP, k=3)}
+    assert list(out) == ["g1", "g2", "g3"]  # no_answer has nothing to retrieve, so it is not scored
+    g1 = out["g1"]
+    assert g1["status"] == "partial" and (g1["n_sections"], g1["n_found"], g1["first_rank"]) == (2, 1, 2)
+    assert [(r["section"], r["rank"]) for r in g1["required"]] == [("A", 2), ("B", None)]
+    assert [(c["rank"], c["section"], c["is_required"]) for c in g1["retrieved"]] == [(1, "X", False), (2, "A", True), (3, "Y", False)]
+    assert out["g2"]["status"] == "missed" and out["g2"]["first_rank"] is None
+    assert out["g3"]["status"] == "all" and out["g3"]["first_rank"] == 1
+
+
+def test_describe_only_looks_at_the_top_k_but_first_rank_looks_further():
+    golden = [make_item("g1", "direct", ["B"])]
+    records = {"g1": make_record("c-x", "c-y", "c-b")}
+    d = describe_retrieval(records, golden, LOOKUP, k=2)[0]
+    assert d["status"] == "missed" and len(d["retrieved"]) == 2 and d["required"][0]["rank"] is None
+    assert d["first_rank"] == 3  # matches evaluate_retrieval's rr, which reads the whole list

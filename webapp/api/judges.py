@@ -5,8 +5,8 @@ import json
 from src.core.paths import JUDGE_DIR
 
 JUDGE_MODEL = "gemini-3.5-flash-lite"
-# The prompt version each judge is reported with (the other versions are earlier iterations).
-PREFERRED = {"correct": "v2", "faithful": "v3"}
+# The prompt version shown first for one answer; an answer that version has not judged falls back to an older one.
+PREFERRED = {"correct": "v3", "faithful": "v3"}
 
 
 def _rows(path) -> list[dict]:

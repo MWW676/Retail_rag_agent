@@ -34,3 +34,25 @@ export const wbQueue = () => fetch('/api/workbench/queue').then(parse)
 export const wbItem = (live_id) => fetch(`/api/workbench/item/${live_id}`).then(parse)
 export const wbLabel = (live_id, faithful, note) => post('/api/workbench/label', { live_id, faithful, note })
 export const wbGolden = (payload) => post('/api/workbench/golden', payload)
+
+// Evaluation page: per-run metrics, judge calibration over the whole label store, one run scored by the judge.
+export const getMetrics = (run_id) => fetch(`/api/runs/${encodeURIComponent(run_id)}/metrics`).then(parse)
+export const getAgreement = (versions = {}) => {
+  const q = new URLSearchParams(Object.entries(versions).filter(([, v]) => v)).toString()
+  return fetch(`/api/evaluation/agreement${q ? `?${q}` : ''}`).then(parse)
+}
+export const getItems = (run_id) => fetch(`/api/runs/${encodeURIComponent(run_id)}/items`).then(parse)
+export const getRunJudge = (run_id) => fetch(`/api/evaluation/run_judge/${encodeURIComponent(run_id)}`).then(parse)
+
+// Library page: documents and prompts, with their version history. Nothing here changes what the assistant uses now.
+const lib = (path) => `/api/library/${path}`
+export const libDocs = () => fetch(lib('docs')).then(parse)
+export const libDoc = (name) => fetch(lib(`docs/${encodeURIComponent(name)}`)).then(parse)
+export const libCheckDoc = (name, text) => post(lib('check-doc'), { name, text })
+export const libCreateDoc = (text, note) => post(lib('docs'), { text, note })
+export const libSaveDoc = (name, body) => post(lib(`docs/${encodeURIComponent(name)}/versions`), body)
+export const libDocState = (name, action) => post(lib(`docs/${encodeURIComponent(name)}/${action}`), {}) // 'delete' | 'recover'
+export const libPrompts = (kind) => fetch(lib(`prompts/${kind}`)).then(parse)
+export const libCheckPrompt = (kind, parts) => post(lib(`prompts/${kind}/check`), { parts })
+export const libSavePrompt = (kind, body) => post(lib(`prompts/${kind}`), body)
+export const libDeletePrompt = (kind, version) => post(lib(`prompts/${kind}/${version}/delete`), {})

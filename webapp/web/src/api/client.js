@@ -56,3 +56,8 @@ export const libPrompts = (kind) => fetch(lib(`prompts/${kind}`)).then(parse)
 export const libCheckPrompt = (kind, parts) => post(lib(`prompts/${kind}/check`), { parts })
 export const libSavePrompt = (kind, body) => post(lib(`prompts/${kind}`), body)
 export const libDeletePrompt = (kind, version) => post(lib(`prompts/${kind}/${version}/delete`), {})
+
+// Pipeline page: what each step works on. Read-only, no model call.
+export const kbDocuments = () => fetch('/api/kb/documents').then(parse)
+export const kbChunks = (size) => fetch(`/api/kb/chunks?chunk_size=${size || 0}`).then(parse)
+export const indexMap = (collection) => fetch(`/api/index/map?collection=${encodeURIComponent(collection)}`).then(parse)

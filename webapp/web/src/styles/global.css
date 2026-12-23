@@ -555,3 +555,4 @@ mark{background:none;color:inherit;border-radius:6px;padding:2px 0;transition:ba
 @media (max-width:1000px){.lgrid,.ed-split{grid-template-columns:minmax(0,1fr)}}
 .ed-split .ed-text,.ed-split .ed-prev{flex:none;height:clamp(320px,58vh,720px);overflow:auto;resize:none}
 @media (min-width:1001px){.llist{position:sticky;top:16px}.lrows.scroll{max-height:calc(100vh - 170px);overflow-y:auto}}
+

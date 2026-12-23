@@ -20,7 +20,7 @@ export default function Layout() {
           <nav className="topnav">
             <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>Ask</NavLink>
             <NavLink to="/library" className={({ isActive }) => (isActive ? 'active' : '')}>Library</NavLink>
-            <span className="soon" title="Next page">Pipeline</span>
+            <NavLink to="/pipeline" className={({ isActive }) => (isActive ? 'active' : '')}>Pipeline</NavLink>
             <NavLink to="/evaluation" className={({ isActive }) => (isActive ? 'active' : '')}>Evaluation</NavLink>
             <span className="soon" title="Next page">Experiments</span>
           </nav>

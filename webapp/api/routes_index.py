@@ -7,6 +7,7 @@ from src.storage.vector_store import ChromaStore
 
 router = APIRouter(prefix="/api/index", tags=["vector store"])
 
+HEAD = 24  # the first numbers of each vector, sent along so the page can show what an embedding looks like
 _PCA_CACHE: dict[tuple[str, int], dict] = {}
 
 
@@ -43,8 +44,9 @@ def pca_model(name: str) -> dict:
     xy = (x - mean) @ comps.T
     var = (s ** 2) / (s ** 2).sum()
     points = [{"id": i, "source": m.get("source", ""), "section": m.get("section", ""),
-               "doc_type": m.get("doc_type", ""), "chars": len(d), "x": float(p[0]), "y": float(p[1])}
-              for i, m, d, p in zip(resp["ids"], resp["metadatas"], resp["documents"], xy)]
+               "doc_type": m.get("doc_type", ""), "chars": len(d), "x": float(p[0]), "y": float(p[1]),
+               "head": [round(float(v), 4) for v in vec[:HEAD]]}
+              for i, m, d, p, vec in zip(resp["ids"], resp["metadatas"], resp["documents"], xy, x)]
     model = {"mean": mean, "comps": comps, "points": points,
              "explained": [float(var[0]), float(var[1])], "dims": int(x.shape[1])}
     _PCA_CACHE[key] = model
